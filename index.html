@@ -24,7 +24,8 @@ a{color:var(--ac)}
 .shell{display:flex;align-items:flex-start;min-height:100vh}
 .side{position:sticky;top:0;flex:none;width:296px;height:100vh;padding:20px 12px 12px;background:var(--deep);border-right:1px solid var(--bd);display:flex;flex-direction:column}
 .sidehd{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:500;padding:0 12px 16px;white-space:nowrap}
-.sidehd img{width:24px;height:24px;flex:none}
+.sidehd img{width:24px;height:24px;flex:none;display:block}
+.sidehd .ico{display:flex;border-radius:4px}
 .sidetot{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 12px 16px}
 .sidetot small{display:block;font-size:12px;line-height:16px;color:var(--mu)}
 #total,#totmaps{color:var(--tx2);font-size:13px;line-height:20px}
@@ -176,7 +177,7 @@ h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
 <body>
 <div class="shell">
 <nav class="side" aria-label="Maps">
-  <div class="sidehd"><img src="img/icon.png" alt="" width="24" height="24">daveeb's maple2maps</div>
+  <div class="sidehd"><a class="ico" href="https://github.com/leevidalone/maple2maps" target="_blank" rel="noopener" title="View the repo on GitHub" aria-label="maple2maps on GitHub"><img src="img/icon.png" alt="" width="24" height="24"></a>daveeb's maple2maps</div>
   <div class="sidetot">
     <div><small>Chests</small><div id="total"></div><div class="bar" id="bar"><i></i></div></div>
     <button type="button" class="tcb" id="mapsbtn" aria-pressed="false" title="Show only completed maps"><small>Maps</small><div id="totmaps"></div><div class="bar" id="barmaps"><i></i></div></button>
@@ -209,7 +210,7 @@ h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
     </div>
   </div>
 
-  <dialog id="imgdlg" aria-labelledby="imgt"><header><b id="imgt"></b><button type="button" class="btn quiet ix" id="imgx" aria-label="Close" title="Close">&#10005;</button></header><div class="ibox"><img id="imgel" alt="" referrerpolicy="no-referrer"><div id="imgerr" hidden>Couldn't load this image.</div></div></dialog>
+  <dialog id="imgdlg" aria-labelledby="imgt"><header><b id="imgt"></b><button type="button" class="btn quiet ix" id="imgx" aria-label="Close" title="Close">&#10005;</button></header><div class="ibox"><img id="imgel" alt=""><div id="imgerr" hidden>Couldn't load this image.</div></div></dialog>
   <div id="undot" role="status" hidden><span></span><button type="button" class="btn" id="undob">Undo</button></div>
 </main>
 </div>
@@ -322,11 +323,7 @@ function openImg(c) {
   $("imgt").textContent = `${cur.n} \u00B7 Chest ${c.n}`;
   d.classList.add("ld"); $("imgerr").hidden = true; im.hidden = false;
   im.onload = () => d.classList.remove("ld");
-  let tried = false;
-  im.onerror = () => {
-    if (!tried) { tried = true; im.src = `https://i.imgur.com/${c.img}.jpg`; return; } // fallback: original screenshot if the local copy is missing
-    d.classList.remove("ld"); im.hidden = true; $("imgerr").hidden = false;
-  };
+  im.onerror = () => { d.classList.remove("ld"); im.hidden = true; $("imgerr").hidden = false; };
   im.src = imgSrc(c);
   if (!d.open) d.showModal();
 }
