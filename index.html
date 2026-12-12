@@ -19,10 +19,10 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-app
 .sidelbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);padding:8px 12px 4px}
 .sidetot{padding:0 12px}
 .bar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden;margin:8px 0 6px}
-.bar>i{display:block;height:100%;background:var(--ac);width:0;transition:width .25s}
+.bar>i{display:block;height:100%;background:var(--ac);width:0;transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .bar.full>i{background:var(--wa)}
 .mu{color:var(--mu);font-size:.88rem}
-input[type=search],textarea{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;min-width:0;width:100%}
+input[type=search],textarea{transition:border-color .12s,box-shadow .12s;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;min-width:0;width:100%}
 .sidefilt{padding:4px 12px 0}
 .sidefilt label{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--mu);margin-top:8px;cursor:pointer}
 .sidefilt input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--ac)}
@@ -74,18 +74,39 @@ h1{font-size:1.4rem;margin:0 0 4px}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
 .srow+.srow{border-top:1px solid var(--bd)}
 .srow b{font-size:1.05rem}
-.srow small{display:block;color:var(--mu);font-size:.85rem}
-.srow small a{color:var(--ac);margin-right:10px}
+.srow b{transition:color .2s}
 .srow.got b{color:var(--ok)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.srow a.btn{display:inline-block}
 .empty{text-align:center;color:var(--mu);padding:24px}
-button,a.btn{--hc:var(--ac);background:transparent!important;color:var(--tx)!important;font:inherit;font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:8px;cursor:pointer;border:1.5px solid var(--hc)!important;transition:background .15s,color .15s,border-color .15s}
+button,a.btn{--hc:var(--ac);background:transparent!important;color:var(--tx)!important;font:inherit;font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:8px;cursor:pointer;border:1.5px solid var(--hc)!important;transition:background .15s,color .15s,border-color .15s,transform .08s ease-out}
 a.btn{display:block;text-align:center;text-decoration:none}
+button:active:not(:disabled),a.btn:active{transform:scale(.96)}
 button:hover:not(:disabled),a.btn:hover{background:var(--hc)!important;color:#fff!important}
 button.ok{--hc:var(--ok)}
 button.del{--hc:#e5484d}
 button.g{--hc:var(--bd);color:var(--mu)!important}
 button.g:hover:not(:disabled){--hc:var(--ac)}
-details summary{cursor:pointer;color:var(--mu);font-size:.95rem}
+input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 24%,transparent)}
+:root{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;transition:block-size .28s cubic-bezier(.2,.7,.2,1),content-visibility .28s allow-discrete}
+details[open]::details-content{block-size:auto}
+details summary{cursor:pointer;color:var(--mu);font-size:.95rem;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+details[open] summary::before{transform:rotate(90deg)}
+#pop:not([hidden]){animation:popin .18s cubic-bezier(.2,.7,.2,1) both}
+@keyframes popin{from{opacity:0;scale:.96;translate:0 6px}to{opacity:1;scale:1;translate:0 0}}
+.numf{position:fixed;z-index:9999;pointer-events:none;font:800 .95rem/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;transform:translate(-50%,-100%);animation:numf 1s cubic-bezier(.2,.7,.3,1) forwards;text-shadow:0 0 3px var(--card),0 0 6px var(--card),0 1px 2px rgba(0,0,0,.2)}
+.numf.up{color:var(--ok)}.numf.dn{color:#e5484d}
+:root[data-theme="dark"] .numf.dn{color:#ff7a7e}
+@keyframes numf{0%{opacity:0;transform:translate(-50%,-60%)}15%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(-50%,-240%)}}
+@media (prefers-reduced-motion:reduce){.numf{display:none}}
+#undot{position:fixed;left:50%;bottom:22px;z-index:60;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px;border-radius:12px;background:var(--tx);color:var(--bg);font-size:.9rem;box-shadow:0 8px 28px rgba(0,0,0,.28);opacity:0;transform:translate(-50%,14px);transition:opacity .22s,transform .22s}
+#undot.on{opacity:1;transform:translate(-50%,0)}
+#undot[hidden]{display:none}
+#undot button{color:var(--bg)!important;border-color:var(--bg)!important;background:transparent!important;padding:4px 12px;font-weight:650}
+#undot button:hover{background:color-mix(in srgb,var(--bg) 18%,transparent)!important}
 .credit{text-align:center;margin:28px 0 0;font-size:.88rem}
 .credit a{color:var(--ac)}
 @media (max-width:760px){
@@ -131,6 +152,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:.95rem}
     <div style="display:flex;gap:8px;margin-top:8px"><button id="bkx" type="button">Export</button><button class="del" id="bki" type="button">Import</button></div>
     <div class="mu" id="bkm" style="margin-top:6px"></div>
   </details>
+  <div id="undot" role="status" hidden><span></span><button type="button" class="g" id="undob">Undo</button></div>
   <div class="mu credit">Chest locations, maps and guide links from <a href="https://github.com/ArrowVulcan/MS2-Skill-Calculator" target="_blank" rel="noopener">ArrowVulcan's MS2 fansite</a> &middot; Created by <b style="color:var(--tx)">daveeb</b></div>
 </main>
 </div>
@@ -213,11 +235,11 @@ function renderMap() {
     $("stage").append(e);
     const row = document.createElement("div");
     row.className = "srow" + (on ? " got" : "");
-    row.innerHTML = `<div><b>Chest ${c.n}</b><small>` +
-      (c.img ? `<a target="_blank" rel="noopener" href="https://i.imgur.com/${c.img}.jpg">Image</a>` : "") +
-      (c.vid ? `<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${c.vid}">Video</a>` : "") +
-      (!c.img && !c.vid ? "No guide yet" : "") + `</small></div>` +
-      `<button type="button" class="${on ? "ok" : ""}">${on ? "Found ✓" : "Mark found"}</button>`;
+    const lnk = (u, t) => `<a class="btn" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+    row.innerHTML = `<b>Chest ${c.n}</b><div class="acts">` +
+      (c.img ? lnk(`https://i.imgur.com/${c.img}.jpg`, "Image") : "") +
+      (c.vid ? lnk(`https://www.youtube.com/watch?v=${c.vid}`, "Video") : "") +
+      `<button type="button" class="${on ? "ok" : ""}">${on ? "Found ✓" : "Mark found"}</button></div>`;
     row.querySelector("button").onclick = () => toggle(c.n);
     $("chests").append(row);
   }
@@ -236,18 +258,72 @@ function showPop(c) {
   p.classList.toggle("dn", below);
   p.style.left = Math.min(88, Math.max(12, (c.x + 20) / 828 * 100)) + "%";
   p.style.top = `calc(${(c.y / 791 * 100)}% ${below ? "+ 38px" : "- 0px"})`;
+  p.style.animation = "none"; void p.offsetWidth; p.style.animation = "";
   p.hidden = false;
 }
 document.addEventListener("click", e => { if (!e.target.closest("#pop")) hidePop(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
 
-function set(list) { found[cur.k] = list; save(); renderMap(); renderList(); }
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TOK = /\d[\d,]*/g, num = t => parseInt(t.replace(/,/g, ""), 10);
+function snapNums() {
+  const m = new Map([["total", $("total").textContent]]);
+  document.querySelectorAll("#stats .rc b").forEach((e, i) => m.set("s" + i, e.textContent));
+  document.querySelectorAll("#list .pgl").forEach(a => m.set("r" + a.dataset.k, a.querySelector(".cnt").textContent));
+  return m;
+}
+function roll(el, from, to, float) {
+  const a = from.match(TOK), b = to.match(TOK);
+  if (!a || !b || a.length !== b.length || from.replace(TOK, "#") !== to.replace(TOK, "#") || from === to) return;
+  const t0 = performance.now();
+  const frame = now => {
+    if (!el.isConnected) return;
+    const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); let i = 0;
+    el.textContent = k < 1 ? to.replace(TOK, () => { const x = num(a[i]), y = num(b[i++]); return Math.round(x + (y - x) * e); }) : to;
+    if (k < 1) requestAnimationFrame(frame);
+  };
+  el.textContent = from; requestAnimationFrame(frame);
+  if (!float) return;
+  const i = a.findIndex((x, k) => num(x) !== num(b[k])), dv = num(b[i]) - num(a[i]), q = el.getBoundingClientRect();
+  if (!dv || q.bottom < 0 || q.top > innerHeight) return;
+  const f = document.createElement("span");
+  f.className = "numf " + (dv > 0 ? "up" : "dn"); f.setAttribute("aria-hidden", "true");
+  f.textContent = (dv > 0 ? "+" : "\u2212") + Math.abs(dv);
+  f.style.left = q.left + q.width / 2 + "px"; f.style.top = q.top + "px";
+  document.body.append(f); f.addEventListener("animationend", () => f.remove()); setTimeout(() => f.remove(), 1500);
+}
+function rollNums(before) {
+  if (reduced()) return;
+  const go = (el, k, float) => { const f = before.get(k); if (f != null) roll(el, f, el.textContent, float); };
+  go($("total"), "total", true);
+  document.querySelectorAll("#stats .rc b").forEach((e, i) => go(e, "s" + i, true));
+  document.querySelectorAll("#list .pgl").forEach(a => go(a.querySelector(".cnt"), "r" + a.dataset.k));
+}
+
+let undoPrev = null, undoTimer = null;
+function hideUndo() { clearTimeout(undoTimer); const t = $("undot"); t.classList.remove("on"); setTimeout(() => { if (!t.classList.contains("on")) t.hidden = true; }, 260); }
+function showUndo(msg, key, list) {
+  const t = $("undot"); undoPrev = {key, list};
+  t.firstChild.textContent = msg; t.hidden = false; void t.offsetWidth; t.classList.add("on");
+  clearTimeout(undoTimer); undoTimer = setTimeout(() => { undoPrev = null; hideUndo(); }, 6000);
+}
+$("undob").onclick = () => {
+  const u = undoPrev; if (!u) return; undoPrev = null; hideUndo();
+  const before = snapNums(); found[u.key] = u.list; save(); renderMap(); renderList(); rollNums(before);
+};
+
+function set(list, msg) {
+  const key = cur.k, prev = (found[key] || []).slice(), before = snapNums();
+  found[key] = list; save(); renderMap(); renderList(); rollNums(before);
+  if (msg) showUndo(msg, key, prev);
+}
 function toggle(n) {
   const a = found[cur.k] || [];
-  set(a.includes(n) ? a.filter(x => x !== n) : [...a, n]);
+  const on = a.includes(n);
+  set(on ? a.filter(x => x !== n) : [...a, n], `Chest ${n} ${on ? "unmarked" : "marked found"}`);
 }
-$("all").onclick = () => set(cur.s.map(c => c.n));
-$("none").onclick = () => set([]);
+$("all").onclick = () => set(cur.s.map(c => c.n), `Marked all ${cur.s.length} chests found`);
+$("none").onclick = () => set([], "Cleared this map");
 
 function openMap(key) {
   hidePop();
@@ -279,7 +355,7 @@ $("bki").onclick = () => {
   try {
     const d = JSON.parse($("bkt").value);
     if (!d || typeof d !== "object" || Array.isArray(d) || !Object.values(d).every(Array.isArray)) throw 0;
-    found = d; save(); renderMap(); renderList();
+    const before = snapNums(); found = d; save(); renderMap(); renderList(); rollNums(before);
     $("bkm").textContent = `Imported ${Object.values(d).reduce((n, a) => n + a.length, 0)} chests.`;
   } catch (e) { $("bkm").textContent = "That text isn't a valid backup."; }
 };
