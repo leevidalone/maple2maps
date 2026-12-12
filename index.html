@@ -125,6 +125,21 @@ h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
 .btn.danger{color:var(--tx);border-color:color-mix(in srgb,var(--neg) 55%,transparent);background:color-mix(in srgb,var(--neg) 9%,transparent)}
 .btn.danger:hover{background:#e5484d;border-color:#e5484d;color:#fff}
 
+/* image dialog */
+#imgdlg{width:min(960px,96vw);max-height:92vh;padding:0;overflow:hidden;border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);box-shadow:var(--sh-pop);opacity:0;transform:translateY(8px) scale(.97);transition:opacity .22s ease,transform .24s var(--e),overlay .24s allow-discrete,display .24s allow-discrete}
+#imgdlg[open]{opacity:1;transform:none}
+@starting-style{#imgdlg[open]{opacity:0;transform:translateY(8px) scale(.97)}}
+#imgdlg::backdrop{background:rgba(0,0,0,0);backdrop-filter:blur(0);transition:background .24s ease,backdrop-filter .24s ease,overlay .24s allow-discrete,display .24s allow-discrete}
+#imgdlg[open]::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+@starting-style{#imgdlg[open]::backdrop{background:rgba(0,0,0,0);backdrop-filter:blur(0)}}
+#imgdlg header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--bd);font-weight:500}
+.ix{width:32px;padding:0}
+#imgdlg .ibox{position:relative;display:grid;place-items:center;min-height:240px;background:var(--deep)}
+#imgdlg img{display:block;max-width:100%;max-height:calc(92vh - 58px);width:auto;height:auto;transition:opacity .2s}
+#imgdlg.ld img{opacity:0}
+#imgdlg.ld .ibox::after{content:"Loading...";position:absolute;color:var(--mu);font-size:13px}
+#imgerr{color:var(--mu);font-size:13px}
+
 /* chest menu */
 #pop{position:absolute;z-index:5;display:flex;flex-direction:column;gap:8px;min-width:140px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sh-pop);transform:translate(-50%,calc(-100% - 8px))}
 #pop.dn{transform:translate(-50%,0)}
@@ -194,6 +209,7 @@ h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
     </div>
   </div>
 
+  <dialog id="imgdlg" aria-labelledby="imgt"><header><b id="imgt"></b><button type="button" class="btn quiet ix" id="imgx" aria-label="Close" title="Close">&#10005;</button></header><div class="ibox"><img id="imgel" alt="" referrerpolicy="no-referrer"><div id="imgerr" hidden>Couldn't load this image.</div></div></dialog>
   <div id="undot" role="status" hidden><span></span><button type="button" class="btn" id="undob">Undo</button></div>
 </main>
 </div>
@@ -207,8 +223,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(found)); } c
 const got = m => (found[m.k] || []).length;
 const pct = (v, of) => (100 * v / of) + "%";
 const norm = s => s.replace(/[\s']/g, "").toLowerCase();
-const link = (u, t, cls) => `<a class="${cls}" target="_blank" rel="noopener" href="${u}">${t}</a>`;
-const imgUrl = c => `https://i.imgur.com/${c.img}.jpg`;
+const imgSrc = c => `https://i.imgur.com/${c.img}.jpg`; // swap this one line when the images are hosted in the repo
 
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
@@ -289,9 +304,10 @@ function renderMap() {
     const row = document.createElement("div");
     row.className = "srow" + (on ? " got" : "");
     row.innerHTML = `<b>Chest ${c.n}</b><div class="acts">` +
-      (c.img ? link(imgUrl(c), "Image", "btn") : "") +
+      (c.img ? `<button type="button" class="btn" data-img>Image</button>` : "") +
       mkBtn(on) + `</div>`;
-    row.querySelector("button").onclick = () => toggle(c.n);
+    row.querySelector(".mk").onclick = () => toggle(c.n);
+    const ib = row.querySelector("[data-img]"); if (ib) ib.onclick = () => openImg(c);
     $("chests").append(row);
   }
 }
@@ -301,12 +317,25 @@ const mkBtn = on => on
   : `<button type="button" class="btn mk pri">Mark Found</button>`;
 let popC = null;
 const hidePop = () => { popC = null; $("pop").hidden = true; };
+function openImg(c) {
+  const d = $("imgdlg"), im = $("imgel");
+  $("imgt").textContent = `${cur.n} \u00B7 Chest ${c.n}`;
+  d.classList.add("ld"); $("imgerr").hidden = true; im.hidden = false;
+  im.onload = () => d.classList.remove("ld");
+  im.onerror = () => { d.classList.remove("ld"); im.hidden = true; $("imgerr").hidden = false; };
+  im.src = imgSrc(c);
+  if (!d.open) d.showModal();
+}
+$("imgx").onclick = () => $("imgdlg").close();
+$("imgdlg").onclick = e => { if (e.target === $("imgdlg")) $("imgdlg").close(); };
+$("imgdlg").onclose = () => $("imgel").removeAttribute("src");
 function showPop(c) {
   const p = $("pop"), on = (found[cur.k] || []).includes(c.n);
   popC = c;
-  p.innerHTML = `<b>Chest ${c.n}</b>` + (c.img ? link(imgUrl(c), "View image", "btn") : "") +
+  p.innerHTML = `<b>Chest ${c.n}</b>` + (c.img ? `<button type="button" class="btn" data-img>View image</button>` : "") +
     mkBtn(on);
-  p.querySelector("button").onclick = () => { hidePop(); toggle(c.n); };
+  p.querySelector(".mk").onclick = () => { hidePop(); toggle(c.n); };
+  const pib = p.querySelector("[data-img]"); if (pib) pib.onclick = () => { hidePop(); openImg(c); };
   const below = c.y / 791 < .22;
   p.classList.toggle("dn", below);
   p.style.left = Math.min(88, Math.max(12, (c.x + 20) / 828 * 100)) + "%";
