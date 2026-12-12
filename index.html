@@ -58,7 +58,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 
 .thm[aria-checked="true"] .su{opacity:0}.thm[aria-checked="true"] .mo{opacity:1}
 
 /* main */
-main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:32px 32px 48px}
+main{flex:1;min-width:0;max-width:1400px;margin:0 auto;padding:32px 32px 48px}
 main.pgin{animation:pgin .26s var(--e) both}
 @keyframes pgin{from{opacity:0;transform:translateY(var(--pgdy,6px))}to{opacity:1;transform:none}}
 h1{margin:0;font-size:28px;line-height:32px;font-weight:500;transition:color .2s}
@@ -78,7 +78,11 @@ h1.done{color:var(--ok)}
 .chest:hover{transform:scale(1.18)}
 .chest:active{transform:scale(.88)}
 .obj{pointer-events:none}
-.lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:32px 0 0}
+.vw{display:grid;grid-template-columns:minmax(0,828px) minmax(320px,1fr);gap:24px;align-items:start;margin-top:24px}
+.vw .card{margin-top:0}
+.chpane{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);min-height:0}
+.chpane .list{overflow-y:auto;min-height:0;margin-top:12px}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
 .lbtns,.acts{display:flex;gap:8px;flex-wrap:wrap}
 .acts{justify-content:flex-end}
@@ -127,6 +131,10 @@ details[open]::details-content{block-size:auto}
 #undot .btn{height:28px;background:transparent;color:var(--pri-tx);border-color:color-mix(in srgb,var(--pri-tx) 30%,transparent)}
 #undot .btn:hover{background:color-mix(in srgb,var(--pri-tx) 14%,transparent)}
 
+@media (max-width:1199px){
+  .vw{display:block}
+  .chpane{position:static;max-height:none;margin-top:24px}
+}
 @media (max-width:760px){
   .shell{display:block}
   .side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}
@@ -160,9 +168,13 @@ details[open]::details-content{block-size:auto}
   <div class="card empty" id="welcome">Pick a map from the list to start marking chests.</div>
 
   <div id="view" hidden>
-    <div class="card"><div id="stage"><img id="map" alt="Map"><div id="pop" hidden></div></div></div>
-    <div class="lhead"><h2>Chests</h2><div class="lbtns"><button type="button" class="btn" id="all">Mark all found</button><button type="button" class="btn quiet" id="none">Clear map</button></div></div>
-    <div class="card list" id="chests" style="margin-top:12px"></div>
+    <div class="vw">
+      <div class="card"><div id="stage"><img id="map" alt="Map"><div id="pop" hidden></div></div></div>
+      <aside class="chpane">
+        <div class="lhead"><h2>Chests</h2><div class="lbtns"><button type="button" class="btn" id="all">Mark all found</button><button type="button" class="btn quiet" id="none">Clear map</button></div></div>
+        <div class="card list" id="chests"></div>
+      </aside>
+    </div>
   </div>
 
   <h2 class="sech">Backup</h2>
