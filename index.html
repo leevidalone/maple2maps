@@ -59,6 +59,11 @@ h1{font-size:1.4rem;margin:0 0 4px}
 .chest{cursor:pointer;width:4.83%;aspect-ratio:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transition:transform .12s}
 .chest:hover{transform:scale(1.18)}
 .obj{pointer-events:none}
+#pop{position:absolute;z-index:5;display:flex;flex-direction:column;gap:6px;min-width:132px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);transform:translate(-50%,calc(-100% - 8px))}
+#pop.dn{transform:translate(-50%,0)}
+#pop[hidden]{display:none}
+#pop>b{font-size:.85rem;padding:0 2px;text-align:center}
+#pop button,#pop a.btn{padding:5px 12px;font-size:.85rem}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
 .srow+.srow{border-top:1px solid var(--bd)}
 .srow b{font-size:1.05rem}
@@ -66,8 +71,9 @@ h1{font-size:1.4rem;margin:0 0 4px}
 .srow small a{color:var(--ac);margin-right:10px}
 .srow.got b{color:var(--ok)}
 .empty{text-align:center;color:var(--mu);padding:24px}
-button{--hc:var(--ac);background:transparent!important;color:var(--tx)!important;font:inherit;font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:8px;cursor:pointer;border:1.5px solid var(--hc)!important;transition:background .15s,color .15s,border-color .15s}
-button:hover:not(:disabled){background:var(--hc)!important;color:#fff!important}
+button,a.btn{--hc:var(--ac);background:transparent!important;color:var(--tx)!important;font:inherit;font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:8px;cursor:pointer;border:1.5px solid var(--hc)!important;transition:background .15s,color .15s,border-color .15s}
+a.btn{display:block;text-align:center;text-decoration:none}
+button:hover:not(:disabled),a.btn:hover{background:var(--hc)!important;color:#fff!important}
 button.ok{--hc:var(--ok)}
 button.del{--hc:#e5484d}
 button.g{--hc:var(--bd);color:var(--mu)!important}
@@ -107,7 +113,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:.95rem}
   <div class="card empty" id="welcome" style="margin-top:16px">Pick a map from the list to start marking chests.</div>
 
   <div id="view" hidden>
-    <div class="card" style="margin-top:16px"><div id="stage"><img id="map" alt="Map"></div></div>
+    <div class="card" style="margin-top:16px"><div id="stage"><img id="map" alt="Map"><div id="pop" hidden></div></div></div>
     <div class="lhead"><h2 class="sech">Chests</h2><div class="lbtns"><button type="button" class="ok" id="all">Mark all found</button><button type="button" class="g" id="none">Clear map</button></div></div>
     <div class="card" id="chests" style="margin-top:10px"></div>
   </div>
@@ -167,7 +173,7 @@ function renderList() {
 function renderMap() {
   $("welcome").hidden = !!cur; $("view").hidden = !cur;
   $("title").textContent = cur ? cur.n : "Golden Treasure Chests";
-  $("sub").textContent = cur ? "Click a chest on the map, or use the list below, to mark it found." :
+  $("sub").textContent = cur ? "Click a chest on the map to view its image or mark it found, or use the list below." :
     "Track every golden treasure chest across MapleStory 2's exploration maps. Saved in your browser only.";
   if (!cur) return;
   const have = found[cur.k] || [];
@@ -184,7 +190,7 @@ function renderMap() {
     const e = new Image(); e.className = "chest"; e.title = `Chest ${c.n}`; e.alt = `Chest ${c.n}`;
     e.src = `img/gold_chest${on ? "" : "_gray"}.png`; e.draggable = false;
     Object.assign(e.style, {left: pct(c.x, 828), top: pct(c.y, 791)});
-    e.onclick = () => toggle(c.n);
+    e.onclick = ev => { ev.stopPropagation(); popC === c ? hidePop() : showPop(c); };
     $("stage").append(e);
     const row = document.createElement("div");
     row.className = "srow" + (on ? " got" : "");
@@ -198,6 +204,24 @@ function renderMap() {
   }
 }
 
+let popC = null;
+const hidePop = () => { popC = null; $("pop").hidden = true; };
+function showPop(c) {
+  const p = $("pop"), on = (found[cur.k] || []).includes(c.n), lnk = (u, t) => `<a class="btn" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+  popC = c;
+  p.innerHTML = `<b>Chest ${c.n}</b>` + (c.img ? lnk(`https://i.imgur.com/${c.img}.jpg`, "View image") : "") +
+    (c.vid ? lnk(`https://www.youtube.com/watch?v=${c.vid}`, "Watch video") : "") +
+    `<button type="button" class="${on ? "del" : "ok"}">${on ? "Unmark" : "Mark found"}</button>`;
+  p.querySelector("button").onclick = () => { hidePop(); toggle(c.n); };
+  const below = c.y / 791 < .22;
+  p.classList.toggle("dn", below);
+  p.style.left = Math.min(88, Math.max(12, (c.x + 20) / 828 * 100)) + "%";
+  p.style.top = `calc(${(c.y / 791 * 100)}% ${below ? "+ 38px" : "- 0px"})`;
+  p.hidden = false;
+}
+document.addEventListener("click", e => { if (!e.target.closest("#pop")) hidePop(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
+
 function set(list) { found[cur.k] = list; save(); renderMap(); renderList(); }
 function toggle(n) {
   const a = found[cur.k] || [];
@@ -207,6 +231,7 @@ $("all").onclick = () => set(cur.s.map(c => c.n));
 $("none").onclick = () => set([]);
 
 function openMap(key) {
+  hidePop();
   cur = MAPS.find(m => norm(m.k) === norm(key) || norm(m.n) === norm(key)) || null;
   renderMap(); renderList();
 }
