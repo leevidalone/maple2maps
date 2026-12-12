@@ -26,7 +26,7 @@ a{color:var(--ac)}
 .sidehd{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:500;padding:0 12px 16px;white-space:nowrap}
 .sidehd img{width:24px;height:24px;flex:none}
 .sidetot{padding:0 12px 16px}
-#total{color:var(--tx2);font-size:13px}
+#total,#totmaps{color:var(--tx2);font-size:13px;line-height:20px}
 .bar{height:4px;border-radius:2px;background:var(--raised);overflow:hidden;margin-top:8px}
 .bar>i{display:block;height:100%;width:0;background:var(--ac);transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .bar.full>i{background:var(--gold)}
@@ -65,7 +65,7 @@ h1{margin:0;font-size:28px;line-height:32px;font-weight:500;transition:color .2s
 h1.done{color:var(--ok)}
 .sub{margin:8px 0 24px;color:var(--tx2)}
 .mu{color:var(--mu);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:minmax(160px,240px)}
 .rc{padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
 .rc small{display:block;font-size:12px;line-height:16px;color:var(--mu)}
 .rc b{display:block;margin-top:8px;font-size:28px;line-height:32px;font-weight:500}
@@ -153,7 +153,7 @@ details[open]::details-content{block-size:auto}
 <div class="shell">
 <nav class="side" aria-label="Maps">
   <div class="sidehd"><img src="img/icon.png" alt="" width="24" height="24">maple2maps</div>
-  <div class="sidetot"><div id="total"></div><div class="bar" id="bar"><i></i></div></div>
+  <div class="sidetot"><div id="total"></div><div id="totmaps"></div><div class="bar" id="bar"><i></i></div></div>
   <div class="sidefilt">
     <input id="q" type="search" placeholder="Search maps..." aria-label="Search maps" autocomplete="off">
     <label><input id="hide" type="checkbox"> Hide completed maps</label>
@@ -189,7 +189,7 @@ details[open]::details-content{block-size:auto}
     <div class="mu" id="bkm" style="margin-top:8px"></div>
   </details>
   <div id="undot" role="status" hidden><span></span><button type="button" class="btn" id="undob">Undo</button></div>
-  <div class="mu credit">Chest locations, maps and guide links from <a href="https://github.com/ArrowVulcan/MS2-Skill-Calculator" target="_blank" rel="noopener">ArrowVulcan's MS2 fansite</a> &middot; Created by <b>daveeb</b></div>
+  <div class="mu credit">Created by <b>daveeb</b></div>
 </main>
 </div>
 <script src="data.js"></script>
@@ -241,12 +241,12 @@ function renderList() {
   const all = MAPS.reduce((n, m) => n + m.s.length, 0), have = MAPS.reduce((n, m) => n + got(m), 0);
   const maps = MAPS.filter(m => got(m) === m.s.length).length;
   $("total").textContent = `${have} / ${all} chests`;
+  $("totmaps").textContent = `${maps} / ${MAPS.length} maps complete`;
   $("bar").firstChild.style.width = pct(have, all);
   $("bar").classList.toggle("full", have === all);
   const card = (l, v) => `<div class="rc"><small>${l}</small><b>${v}</b></div>`;
   posInd();
-  $("stats").innerHTML = card("Chests found", `${have} / ${all}`) + card("Maps complete", `${maps} / ${MAPS.length}`) +
-    (cur ? card("This map", `${got(cur)} / ${cur.s.length}`) : "");
+  $("stats").innerHTML = cur ? card("This map", `${got(cur)} / ${cur.s.length}`) : "";
 }
 
 function renderMap() {
@@ -304,7 +304,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); }
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TOK = /\d[\d,]*/g, num = t => parseInt(t.replace(/,/g, ""), 10);
 function snapNums() {
-  const m = new Map([["total", $("total").textContent]]);
+  const m = new Map([["total", $("total").textContent], ["totmaps", $("totmaps").textContent]]);
   document.querySelectorAll("#stats .rc b").forEach((e, i) => m.set("s" + i, e.textContent));
   document.querySelectorAll("#list .pgl").forEach(a => m.set("r" + a.dataset.k, a.querySelector(".cnt").textContent));
   return m;
@@ -333,6 +333,7 @@ function rollNums(before) {
   if (reduced()) return;
   const go = (el, k, float) => { const f = before.get(k); if (f != null) roll(el, f, el.textContent, float); };
   go($("total"), "total", true);
+  go($("totmaps"), "totmaps", true);
   document.querySelectorAll("#stats .rc b").forEach((e, i) => go(e, "s" + i, true));
   document.querySelectorAll("#list .pgl").forEach(a => go(a.querySelector(".cnt"), "r" + a.dataset.k));
 }
