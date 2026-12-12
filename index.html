@@ -38,7 +38,15 @@ textarea{padding:8px 12px;font:12px/16px var(--m);resize:vertical}
 input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 24%,transparent)}
 ::placeholder{color:var(--mu)}
 .sidefilt label{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--tx2);cursor:pointer}
-.sidefilt input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--ac)}
+.msw{position:relative;flex:none;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:#6b7280;cursor:pointer;transition:background .2s}
+.msw .k{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.msw[aria-checked="true"]{background:var(--ac)}
+.msw[aria-checked="true"] .k{transform:translateX(16px)}
+.tcb{display:block;width:calc(100% + 12px);margin:-4px -6px;padding:4px 6px;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;cursor:pointer;transition:background .12s}
+.tcb:hover,.tcb[aria-pressed="true"]{background:var(--raised)}
+.tcb[aria-pressed="true"] small{color:var(--ac)}
+.tcb[aria-pressed="true"] small::after{content:" \00B7  completed"}
+.lempty{padding:12px;font-size:13px;color:var(--mu)}
 .sidelbl{padding:24px 12px 8px;font-size:12px;line-height:16px;color:var(--mu)}
 #list{position:relative;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .pgl{display:flex;justify-content:space-between;align-items:center;gap:8px;height:36px;flex:none;padding:0 12px;border-radius:8px;border:1px solid transparent;color:var(--tx2);text-decoration:none;transition:color .12s,background .12s}
@@ -168,11 +176,11 @@ details[open]::details-content{block-size:auto}
   <div class="sidehd"><img src="img/icon.png" alt="" width="24" height="24">maple2maps</div>
   <div class="sidetot">
     <div><small>Chests</small><div id="total"></div><div class="bar" id="bar"><i></i></div></div>
-    <div><small>Maps</small><div id="totmaps"></div><div class="bar" id="barmaps"><i></i></div></div>
+    <button type="button" class="tcb" id="mapsbtn" aria-pressed="false" title="Show only completed maps"><small>Maps</small><div id="totmaps"></div><div class="bar" id="barmaps"><i></i></div></button>
   </div>
   <div class="sidefilt">
     <input id="q" type="search" placeholder="Search maps..." aria-label="Search maps" autocomplete="off">
-    <label><input id="hide" type="checkbox"> Hide completed maps</label>
+    <label><button type="button" class="msw" id="hide" role="switch" aria-checked="false"><span class="k"></span></button> Hide completed maps</label>
   </div>
   <div class="sidelbl">Maps</div>
   <div id="list"><span class="pgind" id="pgind" aria-hidden="true"></span></div>
@@ -244,17 +252,20 @@ function posInd() {
 addEventListener("resize", posInd);
 
 function renderList() {
-  const q = $("q").value.toLowerCase(), hide = $("hide").checked;
-  $("list").querySelectorAll(".pgl").forEach(e => e.remove());
+  const q = $("q").value.toLowerCase();
+  $("list").querySelectorAll(".pgl,.lempty").forEach(e => e.remove());
+  let shown = 0;
   for (const m of MAPS) {
     const done = got(m) === m.s.length;
-    if (!m.n.toLowerCase().includes(q) || (hide && done && cur !== m)) continue;
+    if (!m.n.toLowerCase().includes(q) || (hideDone && done && cur !== m) || (onlyDone && !done)) continue;
+    shown++;
     const a = document.createElement("a");
     a.className = "pgl" + (done ? " done" : ""); a.href = "#" + m.k; a.dataset.k = m.k;
     if (cur === m) a.setAttribute("aria-current", "page");
     a.innerHTML = `<span>${m.n}</span><span class="cnt">${got(m)}/${m.s.length}</span>`;
     $("list").append(a);
   }
+  if (!shown) { const e = document.createElement("div"); e.className = "lempty"; e.textContent = onlyDone ? "No completed maps yet." : "No maps found."; $("list").append(e); }
   const all = MAPS.reduce((n, m) => n + m.s.length, 0), have = MAPS.reduce((n, m) => n + got(m), 0);
   const maps = MAPS.filter(m => got(m) === m.s.length).length;
   $("total").textContent = `${have} / ${all}`;
@@ -408,7 +419,11 @@ $("list").onclick = e => {
   if (matchMedia("(max-width:760px)").matches) $("title").scrollIntoView();
 };
 window.onhashchange = () => openMap(decodeURIComponent(location.hash.slice(1)));
-$("q").oninput = $("hide").onchange = renderList;
+let hideDone = false, onlyDone = false;
+const syncFilt = () => { $("hide").setAttribute("aria-checked", String(hideDone)); $("mapsbtn").setAttribute("aria-pressed", String(onlyDone)); renderList(); };
+$("q").oninput = renderList;
+$("hide").onclick = () => { hideDone = !hideDone; if (hideDone) onlyDone = false; syncFilt(); };
+$("mapsbtn").onclick = () => { onlyDone = !onlyDone; if (onlyDone) hideDone = false; syncFilt(); };
 
 $("bkx").onclick = () => {
   $("bkt").value = JSON.stringify(found); $("bkt").select();
