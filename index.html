@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MS2 Map Tracker</title>
+<meta name="claude:search" content="A checklist-style tracker for golden treasure chests across 222 isometric game maps. Pick a map from the searchable sidebar, then click a chest on the map to mark it found; each map and the whole game show progress counts. Dark map view with a yellow sidebar, like a fan-site exploration guide. Also called a collectible tracker or completion checklist.">
+
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:14px system-ui,sans-serif;background:#2b2b33;color:#222;display:flex;height:100vh}
+  aside{width:280px;background:#fef1ad;display:flex;flex-direction:column;flex:none}
+  aside header{padding:10px;border-bottom:1px solid #d9c96a}
+  aside h1{font-size:16px;margin:0 0 6px}
+  #total{font-weight:600}
+  #bar{height:6px;background:#e4d27a;border-radius:3px;margin:4px 0 8px}
+  #bar i{display:block;height:100%;background:#d99a00;border-radius:3px;width:0}
+  input[type=search]{width:100%;padding:6px;border:1px solid #c9b954;border-radius:4px}
+  label{display:block;margin-top:6px}
+  #list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+  #list a{display:flex;justify-content:space-between;padding:6px 10px;color:inherit;text-decoration:none;cursor:pointer}
+  #list a:hover{background:#f6e27d}
+  #list a.on{background:#e8c84a;font-weight:600}
+  #list a.done{color:#2a7a2a}
+  aside footer{padding:8px 10px;border-top:1px solid #d9c96a;display:flex;gap:6px}
+  button{padding:5px 8px;border:1px solid #b9a43c;background:#fff8cc;border-radius:4px;cursor:pointer}
+  main{flex:1;overflow:auto;padding:12px;color:#eee}
+  #hint{opacity:.7}
+  #stage{position:relative;width:100%;max-width:828px;aspect-ratio:828/791;overflow:hidden;background:#111}
+  #stage>img{position:absolute}
+  #map{inset:0;width:100%;height:100%}
+  .chest{cursor:pointer;width:4.83%;aspect-ratio:1}   /* 40px of 828 */
+  .obj{pointer-events:none}
+  #chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-width:828px}
+  .chip{background:#3a3a45;border-radius:4px;padding:4px 8px}
+  .chip.got{background:#2a5a2a}
+  .chip a{color:#9cf;margin-left:6px}
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>MS2 Map Tracker</h1>
+    <div id="total"></div><div id="bar"><i></i></div>
+    <input id="q" type="search" placeholder="Search maps…">
+    <label><input id="hide" type="checkbox"> Hide completed maps</label>
+  </header>
+  <ul id="list"></ul>
+  <footer>
+    <button id="exp">Export</button>
+    <button id="cpy">Copy</button>
+    <button id="imp">Import</button>
+    <input id="file" type="file" accept=".json" hidden>
+  </footer>
+</aside>
+<main>
+  <p id="hint">Pick a map, then click a chest to mark it found. Progress is saved in this browser — use Export to back it up or move it to another device.</p>
+  <h2 id="title"></h2>
+  <div id="stage" hidden><img id="map" alt=""></div>
+  <div id="chips"></div>
+</main>
+<script src="data.js"></script>
+<script>
+const KEY = "ms2maptracker";
+let found = JSON.parse(localStorage.getItem(KEY) || "{}");   // {mapKey:[chestNumbers]}
+let cur = null;
+const $ = id => document.getElementById(id);
+const save = () => localStorage.setItem(KEY, JSON.stringify(found));
+const got = m => (found[m.k] || []).length;
+
+function renderList() {
+  const q = $("q").value.toLowerCase(), hide = $("hide").checked;
+  $("list").innerHTML = "";
+  for (const m of MAPS) {
+    const done = got(m) === m.s.length;
+    if (!m.n.toLowerCase().includes(q) || (hide && done)) continue;
+    const li = document.createElement("li");
+    li.innerHTML = `<a data-k="${m.k}" class="${done ? "done" : ""} ${cur === m ? "on" : ""}"><span>${m.n}</span><span>${got(m)}/${m.s.length}</span></a>`;
+    $("list").append(li);
+  }
+  const all = MAPS.reduce((n, m) => n + m.s.length, 0), have = MAPS.reduce((n, m) => n + got(m), 0);
+  $("total").textContent = `${have} / ${all} chests (${MAPS.filter(m => got(m) === m.s.length).length}/${MAPS.length} maps)`;
+  $("bar").firstChild.style.width = (100 * have / all) + "%";
+}
+
+function renderMap() {
+  $("hint").hidden = !!cur; $("stage").hidden = !cur;
+  if (!cur) return;
+  $("title").textContent = `${cur.n} (${got(cur)}/${cur.s.length})`;
+  $("map").src = `maps/${cur.k}.png`;
+  const pct = (v, of) => (100 * v / of) + "%";
+  document.querySelectorAll("#stage .chest,#stage .obj").forEach(e => e.remove());
+  for (const o of cur.o) {
+    const e = new Image(); e.src = `img/${o.img}`; e.className = "obj";
+    Object.assign(e.style, {left: pct(o.x, 828), top: pct(o.y, 791), width: pct(o.w, 828)});
+    $("stage").append(e);
+  }
+  $("chips").innerHTML = "";
+  for (const c of cur.s) {
+    const on = (found[cur.k] || []).includes(c.n);
+    const e = new Image(); e.className = "chest"; e.title = `Chest ${c.n}`;
+    e.src = `img/gold_chest${on ? "" : "_gray"}.png`; e.draggable = false;
+    Object.assign(e.style, {left: pct(c.x, 828), top: pct(c.y, 791)});
+    e.onclick = () => toggle(c.n);
+    $("stage").append(e);
+    const chip = document.createElement("span");
+    chip.className = "chip" + (on ? " got" : "");
+    chip.innerHTML = `#${c.n}` +
+      (c.img ? `<a target="_blank" rel="noopener" href="https://i.imgur.com/${c.img}.jpg">image</a>` : "") +
+      (c.vid ? `<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${c.vid}">video</a>` : "");
+    $("chips").append(chip);
+  }
+}
+
+function toggle(n) {
+  const a = found[cur.k] || [];
+  found[cur.k] = a.includes(n) ? a.filter(x => x !== n) : [...a, n];
+  save(); renderMap(); renderList();
+}
+
+function openMap(key) {
+  // original links stripped spaces/apostrophes from names; accept both
+  const norm = s => s.replace(/[\s']/g, "").toLowerCase();
+  cur = MAPS.find(m => norm(m.k) === norm(key) || norm(m.n) === norm(key)) || null;
+  renderMap(); renderList();
+}
+
+$("list").onclick = e => { const a = e.target.closest("a"); if (a) { location.hash = a.dataset.k; } };
+window.onhashchange = () => openMap(decodeURIComponent(location.hash.slice(1)));
+$("q").oninput = $("hide").onchange = renderList;
+
+$("exp").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(found)], {type: "application/json"}));
+  a.download = "ms2-map-progress.json"; a.click();
+};
+// Copy: for sandboxed views where downloads are blocked
+$("cpy").onclick = () => navigator.clipboard.writeText(JSON.stringify(found))
+  .then(() => $("cpy").textContent = "Copied!", () => $("cpy").textContent = "Blocked")
+  .finally(() => setTimeout(() => $("cpy").textContent = "Copy", 1500));
+$("imp").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    if (typeof d !== "object" || Array.isArray(d)) throw 0;
+    found = d; save(); renderMap(); renderList();
+  } catch { alert("That file isn't a progress export."); }
+  e.target.value = "";
+};
+
+onhashchange(); renderList();
+</script>
+</body>
+</html>
