@@ -65,7 +65,10 @@ h1{margin:0;font-size:28px;line-height:32px;font-weight:500;transition:color .2s
 h1.done{color:var(--ok)}
 .sub{margin:8px 0 24px;color:var(--tx2)}
 .mu{color:var(--mu);font-size:13px}
-.stats{display:grid;grid-template-columns:minmax(160px,240px)}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.top>div:first-child{flex:1 1 320px;min-width:0}
+.stats{flex:none;width:160px}
+.stats:empty{display:none}
 .rc{padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
 .rc small{display:block;font-size:12px;line-height:16px;color:var(--mu)}
 .rc b{display:block;margin-top:8px;font-size:28px;line-height:32px;font-weight:500}
@@ -165,9 +168,10 @@ details[open]::details-content{block-size:auto}
   </div>
 </nav>
 <main>
-  <h1 id="title">Golden Treasure Chests</h1>
-  <p class="sub" id="sub"></p>
-  <div class="stats" id="stats"></div>
+  <div class="top">
+    <div><h1 id="title">Golden Treasure Chests</h1><p class="sub" id="sub"></p></div>
+    <div class="stats" id="stats"></div>
+  </div>
 
   <div class="card empty" id="welcome">Pick a map from the list to start marking chests.</div>
 
@@ -249,11 +253,15 @@ function renderList() {
   $("stats").innerHTML = cur ? card("This map", `${got(cur)} / ${cur.s.length}`) : "";
 }
 
+const wide = matchMedia("(min-width:1200px)");
+const subTxt = () => `Click a chest on the map, or use the chest list ${wide.matches ? "on the right" : "below it"}, to view its image or mark it found.`;
+wide.onchange = () => { if (cur) $("sub").textContent = subTxt(); };
+
 function renderMap() {
   $("welcome").hidden = !!cur; $("view").hidden = !cur;
   $("title").textContent = cur ? cur.n : "Golden Treasure Chests";
   $("title").classList.toggle("done", !!cur && got(cur) === cur.s.length);
-  $("sub").textContent = cur ? "Click a chest on the map to view its image or mark it found, or use the list below." :
+  $("sub").textContent = cur ? subTxt() :
     "Track every golden treasure chest across MapleStory 2's exploration maps. Saved in your browser only.";
   if (!cur) return;
   const have = found[cur.k] || [];
