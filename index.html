@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>maple2maps</title>
-<meta name="claude:search" content="A checklist tracker for golden treasure chests across 222 isometric MapleStory 2 maps. A sidebar lists every map with its found count and a search box; picking a map shows it with clickable chest markers and a chest list with image and video buttons. Neutral graphite layout with light and dark themes, thin progress bars and compact stat cards.">
+<meta name="claude:search" content="A checklist tracker for golden treasure chests across 222 isometric MapleStory 2 maps. A sidebar lists every map with its found count and a search box; picking a map shows it with clickable chest markers and a chest list with image and mark-found buttons. Neutral graphite layout with light and dark themes, thin progress bars and compact stat cards.">
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist/index.css">
@@ -219,7 +219,7 @@ const got = m => (found[m.k] || []).length;
 const pct = (v, of) => (100 * v / of) + "%";
 const norm = s => s.replace(/[\s']/g, "").toLowerCase();
 const link = (u, t, cls) => `<a class="${cls}" target="_blank" rel="noopener" href="${u}">${t}</a>`;
-const imgUrl = c => `https://i.imgur.com/${c.img}.jpg`, vidUrl = c => `https://www.youtube.com/watch?v=${c.vid}`;
+const imgUrl = c => `https://i.imgur.com/${c.img}.jpg`;
 
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
@@ -297,7 +297,7 @@ function renderMap() {
     const row = document.createElement("div");
     row.className = "srow" + (on ? " got" : "");
     row.innerHTML = `<b>Chest ${c.n}</b><div class="acts">` +
-      (c.img ? link(imgUrl(c), "Image", "btn") : "") + (c.vid ? link(vidUrl(c), "Video", "btn") : "") +
+      (c.img ? link(imgUrl(c), "Image", "btn") : "") +
       mkBtn(on) + `</div>`;
     row.querySelector("button").onclick = () => toggle(c.n);
     $("chests").append(row);
@@ -313,7 +313,6 @@ function showPop(c) {
   const p = $("pop"), on = (found[cur.k] || []).includes(c.n);
   popC = c;
   p.innerHTML = `<b>Chest ${c.n}</b>` + (c.img ? link(imgUrl(c), "View image", "btn") : "") +
-    (c.vid ? link(vidUrl(c), "Watch video", "btn") : "") +
     mkBtn(on);
   p.querySelector("button").onclick = () => { hidePop(); toggle(c.n); };
   const below = c.y / 791 < .22;
