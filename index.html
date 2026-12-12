@@ -82,7 +82,7 @@ h1.done{color:var(--ok)}
 .chest:hover{transform:scale(1.18)}
 .chest:active{transform:scale(.88)}
 .obj{pointer-events:none}
-.vw{display:grid;grid-template-columns:minmax(0,828px) minmax(320px,1fr);gap:24px;align-items:start;margin-top:24px}
+.vw{display:grid;grid-template-columns:minmax(0,828px) minmax(340px,1fr);gap:24px;align-items:start;margin-top:24px}
 .vw .card{margin-top:0}
 .lbtns{display:flex;gap:8px;margin-top:12px}
 .lbtns .btn{flex:1}
@@ -119,6 +119,14 @@ details[open]::details-content{block-size:auto}
 .btn.pri:hover{background:color-mix(in srgb,var(--pri) 88%,var(--bg))}
 .btn.quiet{color:var(--tx2)}
 .btn.found{color:var(--ok)}
+.btn.mk{width:132px}
+#pop .btn.mk{width:auto}
+.btn.found .t2{display:none}
+.btn.found:hover,.btn.found:focus-visible{color:var(--neg)}
+.btn.found:hover .t1,.btn.found:focus-visible .t1{display:none}
+.btn.found:hover .t2,.btn.found:focus-visible .t2{display:inline}
+.btn.danger{color:var(--neg);border-color:color-mix(in srgb,var(--neg) 55%,transparent);background:color-mix(in srgb,var(--neg) 9%,transparent)}
+.btn.danger:hover{background:var(--neg);border-color:var(--neg);color:#fff}
 
 /* chest menu */
 #pop{position:absolute;z-index:5;display:flex;flex-direction:column;gap:8px;min-width:140px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sh-pop);transform:translate(-50%,calc(-100% - 8px))}
@@ -184,7 +192,7 @@ details[open]::details-content{block-size:auto}
       <div class="card"><div id="stage"><img id="map" alt="Map"><div id="pop" hidden></div></div></div>
       <aside class="chpane"><div class="chin">
         <div class="card list" id="chests"></div>
-        <div class="lbtns"><button type="button" class="btn" id="all">Mark all found</button><button type="button" class="btn quiet" id="none">Clear map</button></div>
+        <div class="lbtns"><button type="button" class="btn" id="all">Mark all found</button><button type="button" class="btn danger" id="none">Clear map</button></div>
       </div></aside>
     </div>
   </div>
@@ -290,12 +298,15 @@ function renderMap() {
     row.className = "srow" + (on ? " got" : "");
     row.innerHTML = `<b>Chest ${c.n}</b><div class="acts">` +
       (c.img ? link(imgUrl(c), "Image", "btn") : "") + (c.vid ? link(vidUrl(c), "Video", "btn") : "") +
-      (on ? `<button type="button" class="btn found" title="Click to unmark">Found ✓</button>` : `<button type="button" class="btn pri">Mark found</button>`) + `</div>`;
+      mkBtn(on) + `</div>`;
     row.querySelector("button").onclick = () => toggle(c.n);
     $("chests").append(row);
   }
 }
 
+const mkBtn = on => on
+  ? `<button type="button" class="btn mk found"><span class="t1">Found ✓</span><span class="t2">Mark Unfound?</span></button>`
+  : `<button type="button" class="btn mk pri">Mark Found</button>`;
 let popC = null;
 const hidePop = () => { popC = null; $("pop").hidden = true; };
 function showPop(c) {
@@ -303,7 +314,7 @@ function showPop(c) {
   popC = c;
   p.innerHTML = `<b>Chest ${c.n}</b>` + (c.img ? link(imgUrl(c), "View image", "btn") : "") +
     (c.vid ? link(vidUrl(c), "Watch video", "btn") : "") +
-    `<button type="button" class="btn${on ? "" : " pri"}">${on ? "Unmark" : "Mark found"}</button>`;
+    mkBtn(on);
   p.querySelector("button").onclick = () => { hidePop(); toggle(c.n); };
   const below = c.y / 791 < .22;
   p.classList.toggle("dn", below);
