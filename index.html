@@ -107,17 +107,6 @@ h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
 .srow+.srow{border-top:1px solid var(--bd)}
 .srow b{font-weight:400}
 .srow.got b{color:var(--ok);font-weight:500}
-.sech{margin:48px 0 0}
-#bk summary{display:flex;align-items:center;color:var(--tx2);cursor:pointer;list-style:none}
-#bk summary::-webkit-details-marker{display:none}
-#bk summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
-#bk[open] summary::before{transform:rotate(90deg)}
-:root{interpolate-size:allow-keywords}
-details::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;transition:block-size .28s var(--e),content-visibility .28s allow-discrete}
-details[open]::details-content{block-size:auto}
-.bkrow{display:flex;gap:8px;margin-top:12px}
-.credit{margin:32px 0 0;text-align:center}
-.credit b{font-weight:500;color:var(--tx)}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--bd);background:var(--raised);color:var(--tx);font:500 14px/1 var(--f);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .08s ease-out}
@@ -172,7 +161,7 @@ details[open]::details-content{block-size:auto}
 <body>
 <div class="shell">
 <nav class="side" aria-label="Maps">
-  <div class="sidehd"><img src="img/icon.png" alt="" width="24" height="24">maple2maps</div>
+  <div class="sidehd"><img src="img/icon.png" alt="" width="24" height="24">daveeb's maple2maps</div>
   <div class="sidetot">
     <div><small>Chests</small><div id="total"></div><div class="bar" id="bar"><i></i></div></div>
     <button type="button" class="tcb" id="mapsbtn" aria-pressed="false" title="Show only completed maps"><small>Maps</small><div id="totmaps"></div><div class="bar" id="barmaps"><i></i></div></button>
@@ -205,15 +194,7 @@ details[open]::details-content{block-size:auto}
     </div>
   </div>
 
-  <h2 class="sech">Backup</h2>
-  <details class="card" id="bk" style="margin-top:12px"><summary>Backup &amp; transfer your progress</summary>
-    <p class="mu" style="margin:12px 0 0">Progress is stored only in this browser. Press Export, copy the text and keep it somewhere safe. To restore it or move to another browser or device, paste it into the box and press Import. Importing replaces the progress here.</p>
-    <textarea id="bkt" rows="4" style="margin-top:12px" placeholder="Your backup appears here after Export, or paste a backup here to import"></textarea>
-    <div class="bkrow"><button class="btn" id="bkx" type="button">Export</button><button class="btn" id="bki" type="button">Import</button></div>
-    <div class="mu" id="bkm" style="margin-top:8px"></div>
-  </details>
   <div id="undot" role="status" hidden><span></span><button type="button" class="btn" id="undob">Undo</button></div>
-  <div class="mu credit">Created by <b>daveeb</b></div>
 </main>
 </div>
 <script src="data.js"></script>
@@ -423,19 +404,6 @@ const syncFilt = () => { $("hide").setAttribute("aria-checked", String(hideDone)
 $("q").oninput = renderList;
 $("hide").onclick = () => { hideDone = !hideDone; if (hideDone) onlyDone = false; syncFilt(); };
 $("mapsbtn").onclick = () => { onlyDone = !onlyDone; if (onlyDone) hideDone = false; syncFilt(); };
-
-$("bkx").onclick = () => {
-  $("bkt").value = JSON.stringify(found); $("bkt").select();
-  $("bkm").textContent = "Copy this text and keep it somewhere safe.";
-};
-$("bki").onclick = () => {
-  try {
-    const d = JSON.parse($("bkt").value);
-    if (!d || typeof d !== "object" || Array.isArray(d) || !Object.values(d).every(Array.isArray)) throw 0;
-    const before = snapNums(); found = d; save(); renderMap(); renderList(); rollNums(before);
-    $("bkm").textContent = `Imported ${Object.values(d).reduce((n, a) => n + a.length, 0)} chests.`;
-  } catch (e) { $("bkm").textContent = "That text isn't a valid backup."; }
-};
 
 onhashchange(); renderList();
 </script>
