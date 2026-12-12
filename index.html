@@ -45,7 +45,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 
 .tcb{display:block;width:calc(100% + 12px);margin:-4px -6px;padding:4px 6px;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;cursor:pointer;transition:background .12s}
 .tcb:hover,.tcb[aria-pressed="true"]{background:var(--raised)}
 .tcb[aria-pressed="true"] small{color:var(--ac)}
-.tcb[aria-pressed="true"] small::after{content:" \00B7  completed"}
 .lempty{padding:12px;font-size:13px;color:var(--mu)}
 .sidelbl{padding:24px 12px 8px;font-size:12px;line-height:16px;color:var(--mu)}
 #list{position:relative;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
@@ -242,7 +241,7 @@ $("thm").onclick = () => setTheme(document.documentElement.dataset.theme === "da
 let indPlaced = false;
 function posInd() {
   const ind = $("pgind"), a = $("list").querySelector(".pgl[aria-current]");
-  if (!a || getComputedStyle(ind).display === "none") { ind.style.opacity = 0; indPlaced = false; return; }
+  if (!a || getComputedStyle(ind).display === "none") { ind.style.opacity = 0; ind.style.transform = "none"; ind.style.height = "0"; indPlaced = false; return; }
   if (!indPlaced) ind.style.transition = "none";
   ind.style.opacity = 1;
   ind.style.transform = `translate(${a.offsetLeft}px,${a.offsetTop + 9}px)`;
@@ -420,7 +419,7 @@ $("list").onclick = e => {
 };
 window.onhashchange = () => openMap(decodeURIComponent(location.hash.slice(1)));
 let hideDone = false, onlyDone = false;
-const syncFilt = () => { $("hide").setAttribute("aria-checked", String(hideDone)); $("mapsbtn").setAttribute("aria-pressed", String(onlyDone)); renderList(); };
+const syncFilt = () => { $("hide").setAttribute("aria-checked", String(hideDone)); $("mapsbtn").setAttribute("aria-pressed", String(onlyDone)); $("mapsbtn").firstChild.textContent = onlyDone ? "Completed Maps" : "Maps"; renderList(); };
 $("q").oninput = renderList;
 $("hide").onclick = () => { hideDone = !hideDone; if (hideDone) onlyDone = false; syncFilt(); };
 $("mapsbtn").onclick = () => { onlyDone = !onlyDone; if (onlyDone) hideDone = false; syncFilt(); };
