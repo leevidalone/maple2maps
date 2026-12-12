@@ -1,151 +1,235 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MS2 Map Tracker</title>
-<meta name="claude:search" content="A checklist-style tracker for golden treasure chests across 222 isometric game maps. Pick a map from the searchable sidebar, then click a chest on the map to mark it found; each map and the whole game show progress counts. Dark map view with a yellow sidebar, like a fan-site exploration guide. Also called a collectible tracker or completion checklist.">
-
+<meta name="claude:search" content="A checklist tracker for golden treasure chests across 222 isometric game maps. A sidebar lists every map with its found count and a search box; picking a map shows it with clickable chest markers and a chest list with image and video links. Clean card layout with light and dark themes, progress bars and stat cards, like a game dashboard or completion tracker.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='50' font-size='72' text-anchor='middle' dominant-baseline='central'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font:14px system-ui,sans-serif;background:#2b2b33;color:#222;display:flex;height:100vh}
-  aside{width:280px;background:#fef1ad;display:flex;flex-direction:column;flex:none}
-  aside header{padding:10px;border-bottom:1px solid #d9c96a}
-  aside h1{font-size:16px;margin:0 0 6px}
-  #total{font-weight:600}
-  #bar{height:6px;background:#e4d27a;border-radius:3px;margin:4px 0 8px}
-  #bar i{display:block;height:100%;background:#d99a00;border-radius:3px;width:0}
-  input[type=search]{width:100%;padding:6px;border:1px solid #c9b954;border-radius:4px}
-  label{display:block;margin-top:6px}
-  #list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
-  #list a{display:flex;justify-content:space-between;padding:6px 10px;color:inherit;text-decoration:none;cursor:pointer}
-  #list a:hover{background:#f6e27d}
-  #list a.on{background:#e8c84a;font-weight:600}
-  #list a.done{color:#2a7a2a}
-  aside footer{padding:8px 10px;border-top:1px solid #d9c96a;display:flex;gap:6px}
-  button{padding:5px 8px;border:1px solid #b9a43c;background:#fff8cc;border-radius:4px;cursor:pointer}
-  main{flex:1;overflow:auto;padding:12px;color:#eee}
-  #hint{opacity:.7}
-  #stage{position:relative;width:100%;max-width:828px;aspect-ratio:828/791;overflow:hidden;background:#111}
-  #stage>img{position:absolute}
-  #map{inset:0;width:100%;height:100%}
-  .chest{cursor:pointer;width:4.83%;aspect-ratio:1}   /* 40px of 828 */
-  .obj{pointer-events:none}
-  #chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-width:828px}
-  .chip{background:#3a3a45;border-radius:4px;padding:4px 8px}
-  .chip.got{background:#2a5a2a}
-  .chip a{color:#9cf;margin-left:6px}
+:root{--bg:#f4f5f9;--card:#ffffff;--tx:#161a29;--mu:#5d667c;--bd:#e1e4ee;--ac:#3d52d5;--ok:#16925a;--wa:#b87608;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e16;--card:#121724;--tx:#e9ecf4;--mu:#8f99b0;--bd:#222a3d;--ac:#5b73f0;--ok:#3ec98a;--wa:#e8b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0e16;--card:#121724;--tx:#e9ecf4;--mu:#8f99b0;--bd:#222a3d;--ac:#5b73f0;--ok:#3ec98a;--wa:#e8b84a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.shell{display:flex;align-items:flex-start;min-height:100vh}
+.side{position:sticky;top:0;flex:none;width:272px;height:100vh;padding:20px 12px 12px;border-right:1px solid var(--bd);background:var(--card);display:flex;flex-direction:column;gap:4px}
+.sidehd{font-weight:700;font-size:1.05rem;padding:0 12px 8px;white-space:nowrap}
+.sidelbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);padding:8px 12px 4px}
+.sidetot{padding:0 12px}
+.bar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden;margin:8px 0 6px}
+.bar>i{display:block;height:100%;background:var(--ac);width:0;transition:width .25s}
+.bar.full>i{background:var(--wa)}
+.mu{color:var(--mu);font-size:.88rem}
+input[type=search],textarea{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;min-width:0;width:100%}
+.sidefilt{padding:4px 12px 0}
+.sidefilt label{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--mu);margin-top:8px;cursor:pointer}
+.sidefilt input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--ac)}
+#list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.pgl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;color:var(--tx);text-decoration:none;font-weight:600;font-size:.92rem;border:1px solid transparent}
+.pgl:hover{background:var(--bg)}
+.pgl[aria-current="page"]{background:var(--bg);border-color:var(--ac);color:var(--ac)}
+.pgl .cnt{font-weight:500;font-size:.82rem;color:var(--mu);white-space:nowrap}
+.pgl.done .cnt{color:var(--ok);font-weight:700}
+.sidefoot{padding:8px 12px 0;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--bd);margin-top:4px}
+.thm{position:relative;flex:none;width:68px;height:34px;padding:0!important;border-radius:999px!important;border:0!important;cursor:pointer;background:#f5b94a!important;transition:background .25s!important;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
+.thm:hover:not(:disabled){background:#f5b94a!important;border:0!important}
+.thm[aria-checked="true"],.thm[aria-checked="true"]:hover:not(:disabled){background:#4a56c9!important}
+.thm .k{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s;display:flex;align-items:center;justify-content:center}
+.thm[aria-checked="true"] .k{transform:translateX(34px);background:#1d2133}
+.thm svg{width:16px;height:16px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:absolute;transition:opacity .2s}
+.thm .su{stroke:#e08a00}.thm .mo{stroke:#cfd6ff;opacity:0}
+.thm[aria-checked="true"] .su{opacity:0}.thm[aria-checked="true"] .mo{opacity:1}
+main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mu);font-size:.9rem;margin:0 0 16px}
+.sech{font-size:1.4rem;font-weight:700;margin:22px 2px 10px;letter-spacing:.2px}
+.sech.sep{border-top:1px solid var(--bd);padding-top:22px;margin-top:28px}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--bd);padding-top:22px;margin-top:28px}
+.lhead .sech{margin:0;border:0;padding:0}
+.lbtns{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.reset{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+.rc{flex:1;min-width:140px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px}
+.rc small{display:block;color:var(--mu);font-size:.8rem}
+.rc b{display:block;color:var(--ok);font-size:1.25rem;margin-top:2px}
+#stage{position:relative;width:100%;max-width:828px;aspect-ratio:828/791;margin:0 auto;overflow:hidden;border-radius:8px;background:var(--bg)}
+#stage>img{position:absolute;user-select:none;-webkit-user-drag:none}
+#map{inset:0;width:100%;height:100%}
+.chest{cursor:pointer;width:4.83%;aspect-ratio:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transition:transform .12s}
+.chest:hover{transform:scale(1.18)}
+.obj{pointer-events:none}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+.srow+.srow{border-top:1px solid var(--bd)}
+.srow b{font-size:1.05rem}
+.srow small{display:block;color:var(--mu);font-size:.85rem}
+.srow small a{color:var(--ac);margin-right:10px}
+.srow.got b{color:var(--ok)}
+.empty{text-align:center;color:var(--mu);padding:24px}
+button{--hc:var(--ac);background:transparent!important;color:var(--tx)!important;font:inherit;font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:8px;cursor:pointer;border:1.5px solid var(--hc)!important;transition:background .15s,color .15s,border-color .15s}
+button:hover:not(:disabled){background:var(--hc)!important;color:#fff!important}
+button.ok{--hc:var(--ok)}
+button.del{--hc:#e5484d}
+button.g{--hc:var(--bd);color:var(--mu)!important}
+button.g:hover:not(:disabled){--hc:var(--ac)}
+details summary{cursor:pointer;color:var(--mu);font-size:.95rem}
+.credit{text-align:center;margin:28px 0 0;font-size:.88rem}
+.credit a{color:var(--ac)}
+@media (max-width:760px){
+  .shell{display:block}
+  .side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}
+  #list{max-height:220px;flex:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<aside>
-  <header>
-    <h1>MS2 Map Tracker</h1>
-    <div id="total"></div><div id="bar"><i></i></div>
-    <input id="q" type="search" placeholder="Search maps…">
+<div class="shell">
+<nav class="side" aria-label="Maps">
+  <div class="sidehd">MS2 Map Tracker</div>
+  <div class="sidetot"><div class="mu" id="total"></div><div class="bar" id="bar"><i></i></div></div>
+  <div class="sidefilt">
+    <input id="q" type="search" placeholder="Search maps..." aria-label="Search maps" autocomplete="off">
     <label><input id="hide" type="checkbox"> Hide completed maps</label>
-  </header>
-  <ul id="list"></ul>
-  <footer>
-    <button id="exp">Export</button>
-    <button id="cpy">Copy</button>
-    <button id="imp">Import</button>
-    <input id="file" type="file" accept=".json" hidden>
-  </footer>
-</aside>
+  </div>
+  <div class="sidelbl">Maps</div>
+  <div id="list"></div>
+  <div class="sidefoot">
+    <span class="mu">Theme</span>
+    <button type="button" class="thm" id="thm" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle light / dark mode"><span class="k"><svg class="su" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="mo" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+  </div>
+</nav>
 <main>
-  <p id="hint">Pick a map, then click a chest to mark it found. Progress is saved in this browser — use Export to back it up or move it to another device.</p>
-  <h2 id="title"></h2>
-  <div id="stage" hidden><img id="map" alt=""></div>
-  <div id="chips"></div>
+  <h1 id="title">Golden Treasure Chests</h1>
+  <p class="sub" id="sub">Track every golden treasure chest across MapleStory 2's exploration maps. Saved in your browser only.</p>
+  <div class="reset" id="stats"></div>
+
+  <div class="card empty" id="welcome" style="margin-top:16px">Pick a map from the list to start marking chests.</div>
+
+  <div id="view" hidden>
+    <div class="card" style="margin-top:16px"><div id="stage"><img id="map" alt="Map"></div></div>
+    <div class="lhead"><h2 class="sech">Chests</h2><div class="lbtns"><button type="button" class="ok" id="all">Mark all found</button><button type="button" class="g" id="none">Clear map</button></div></div>
+    <div class="card" id="chests" style="margin-top:10px"></div>
+  </div>
+
+  <h2 class="sech sep">Backup</h2>
+  <details class="card" id="bk"><summary>Backup &amp; transfer your progress</summary>
+    <div class="mu" style="margin-top:8px">Progress is stored only in this browser. Press Export, copy the text and keep it somewhere safe. To restore it or move to another browser or device, paste it into the box and press Import. Importing replaces the progress here.</div>
+    <textarea id="bkt" rows="4" style="margin-top:8px;font:12px monospace" placeholder="Your backup appears here after Export, or paste a backup here to import"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px"><button id="bkx" type="button">Export</button><button class="del" id="bki" type="button">Import</button></div>
+    <div class="mu" id="bkm" style="margin-top:6px"></div>
+  </details>
+  <div class="mu credit">Chest locations, maps and guide links from <a href="https://github.com/ArrowVulcan/MS2-Skill-Calculator" target="_blank" rel="noopener">ArrowVulcan's MS2 fansite</a> &middot; Created by <b style="color:var(--tx)">daveeb</b></div>
 </main>
+</div>
 <script src="data.js"></script>
 <script>
-const KEY = "ms2maptracker";
-let found = JSON.parse(localStorage.getItem(KEY) || "{}");   // {mapKey:[chestNumbers]}
-let cur = null;
+const KEY = "ms2maptracker", TKEY = "ms2-theme";
+let found = {}, cur = null;
+try { found = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const $ = id => document.getElementById(id);
-const save = () => localStorage.setItem(KEY, JSON.stringify(found));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(found)); } catch (e) {} };
 const got = m => (found[m.k] || []).length;
+const pct = (v, of) => (100 * v / of) + "%";
+const norm = s => s.replace(/[\s']/g, "").toLowerCase();
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("thm").setAttribute("aria-checked", String(t === "dark"));
+  try { localStorage.setItem(TKEY, t); } catch (e) {}
+}
+let saved = null; try { saved = localStorage.getItem(TKEY); } catch (e) {}
+setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("thm").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
 function renderList() {
   const q = $("q").value.toLowerCase(), hide = $("hide").checked;
   $("list").innerHTML = "";
   for (const m of MAPS) {
     const done = got(m) === m.s.length;
-    if (!m.n.toLowerCase().includes(q) || (hide && done)) continue;
-    const li = document.createElement("li");
-    li.innerHTML = `<a data-k="${m.k}" class="${done ? "done" : ""} ${cur === m ? "on" : ""}"><span>${m.n}</span><span>${got(m)}/${m.s.length}</span></a>`;
-    $("list").append(li);
+    if (!m.n.toLowerCase().includes(q) || (hide && done && cur !== m)) continue;
+    const a = document.createElement("a");
+    a.className = "pgl" + (done ? " done" : ""); a.href = "#" + m.k; a.dataset.k = m.k;
+    if (cur === m) a.setAttribute("aria-current", "page");
+    a.innerHTML = `<span>${m.n}</span><span class="cnt">${got(m)}/${m.s.length}</span>`;
+    $("list").append(a);
   }
   const all = MAPS.reduce((n, m) => n + m.s.length, 0), have = MAPS.reduce((n, m) => n + got(m), 0);
-  $("total").textContent = `${have} / ${all} chests (${MAPS.filter(m => got(m) === m.s.length).length}/${MAPS.length} maps)`;
-  $("bar").firstChild.style.width = (100 * have / all) + "%";
+  const maps = MAPS.filter(m => got(m) === m.s.length).length;
+  $("total").textContent = `${have} / ${all} chests`;
+  $("bar").firstChild.style.width = pct(have, all);
+  $("bar").classList.toggle("full", have === all);
+  const card = (l, v) => `<div class="rc"><small>${l}</small><b>${v}</b></div>`;
+  $("stats").innerHTML = card("Chests found", `${have} / ${all}`) + card("Maps complete", `${maps} / ${MAPS.length}`) +
+    (cur ? card("This map", `${got(cur)} / ${cur.s.length}`) : "");
 }
 
 function renderMap() {
-  $("hint").hidden = !!cur; $("stage").hidden = !cur;
+  $("welcome").hidden = !!cur; $("view").hidden = !cur;
+  $("title").textContent = cur ? cur.n : "Golden Treasure Chests";
+  $("sub").textContent = cur ? "Click a chest on the map, or use the list below, to mark it found." :
+    "Track every golden treasure chest across MapleStory 2's exploration maps. Saved in your browser only.";
   if (!cur) return;
-  $("title").textContent = `${cur.n} (${got(cur)}/${cur.s.length})`;
-  $("map").src = `maps/${cur.k}.png`;
-  const pct = (v, of) => (100 * v / of) + "%";
+  const have = found[cur.k] || [];
+  if (!$("map").src.endsWith(`maps/${cur.k}.png`)) $("map").src = `maps/${cur.k}.png`;
   document.querySelectorAll("#stage .chest,#stage .obj").forEach(e => e.remove());
   for (const o of cur.o) {
-    const e = new Image(); e.src = `img/${o.img}`; e.className = "obj";
+    const e = new Image(); e.src = `img/${o.img}`; e.className = "obj"; e.alt = "";
     Object.assign(e.style, {left: pct(o.x, 828), top: pct(o.y, 791), width: pct(o.w, 828)});
     $("stage").append(e);
   }
-  $("chips").innerHTML = "";
+  $("chests").innerHTML = "";
   for (const c of cur.s) {
-    const on = (found[cur.k] || []).includes(c.n);
-    const e = new Image(); e.className = "chest"; e.title = `Chest ${c.n}`;
+    const on = have.includes(c.n);
+    const e = new Image(); e.className = "chest"; e.title = `Chest ${c.n}`; e.alt = `Chest ${c.n}`;
     e.src = `img/gold_chest${on ? "" : "_gray"}.png`; e.draggable = false;
     Object.assign(e.style, {left: pct(c.x, 828), top: pct(c.y, 791)});
     e.onclick = () => toggle(c.n);
     $("stage").append(e);
-    const chip = document.createElement("span");
-    chip.className = "chip" + (on ? " got" : "");
-    chip.innerHTML = `#${c.n}` +
-      (c.img ? `<a target="_blank" rel="noopener" href="https://i.imgur.com/${c.img}.jpg">image</a>` : "") +
-      (c.vid ? `<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${c.vid}">video</a>` : "");
-    $("chips").append(chip);
+    const row = document.createElement("div");
+    row.className = "srow" + (on ? " got" : "");
+    row.innerHTML = `<div><b>Chest ${c.n}</b><small>` +
+      (c.img ? `<a target="_blank" rel="noopener" href="https://i.imgur.com/${c.img}.jpg">Image</a>` : "") +
+      (c.vid ? `<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${c.vid}">Video</a>` : "") +
+      (!c.img && !c.vid ? "No guide yet" : "") + `</small></div>` +
+      `<button type="button" class="${on ? "ok" : ""}">${on ? "Found ✓" : "Mark found"}</button>`;
+    row.querySelector("button").onclick = () => toggle(c.n);
+    $("chests").append(row);
   }
 }
 
+function set(list) { found[cur.k] = list; save(); renderMap(); renderList(); }
 function toggle(n) {
   const a = found[cur.k] || [];
-  found[cur.k] = a.includes(n) ? a.filter(x => x !== n) : [...a, n];
-  save(); renderMap(); renderList();
+  set(a.includes(n) ? a.filter(x => x !== n) : [...a, n]);
 }
+$("all").onclick = () => set(cur.s.map(c => c.n));
+$("none").onclick = () => set([]);
 
 function openMap(key) {
-  // original links stripped spaces/apostrophes from names; accept both
-  const norm = s => s.replace(/[\s']/g, "").toLowerCase();
   cur = MAPS.find(m => norm(m.k) === norm(key) || norm(m.n) === norm(key)) || null;
   renderMap(); renderList();
 }
-
-$("list").onclick = e => { const a = e.target.closest("a"); if (a) { location.hash = a.dataset.k; } };
+$("list").onclick = e => {
+  const a = e.target.closest("a"); if (!a) return;
+  e.preventDefault(); openMap(a.dataset.k);
+  try { location.hash = a.dataset.k; } catch (err) {}
+  if (matchMedia("(max-width:760px)").matches) $("title").scrollIntoView();
+};
 window.onhashchange = () => openMap(decodeURIComponent(location.hash.slice(1)));
 $("q").oninput = $("hide").onchange = renderList;
 
-$("exp").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(found)], {type: "application/json"}));
-  a.download = "ms2-map-progress.json"; a.click();
+$("bkx").onclick = () => {
+  $("bkt").value = JSON.stringify(found); $("bkt").select();
+  $("bkm").textContent = "Copy this text and keep it somewhere safe.";
 };
-// Copy: for sandboxed views where downloads are blocked
-$("cpy").onclick = () => navigator.clipboard.writeText(JSON.stringify(found))
-  .then(() => $("cpy").textContent = "Copied!", () => $("cpy").textContent = "Blocked")
-  .finally(() => setTimeout(() => $("cpy").textContent = "Copy", 1500));
-$("imp").onclick = () => $("file").click();
-$("file").onchange = async e => {
+$("bki").onclick = () => {
   try {
-    const d = JSON.parse(await e.target.files[0].text());
-    if (typeof d !== "object" || Array.isArray(d)) throw 0;
+    const d = JSON.parse($("bkt").value);
+    if (!d || typeof d !== "object" || Array.isArray(d) || !Object.values(d).every(Array.isArray)) throw 0;
     found = d; save(); renderMap(); renderList();
-  } catch { alert("That file isn't a progress export."); }
-  e.target.value = "";
+    $("bkm").textContent = `Imported ${Object.values(d).reduce((n, a) => n + a.length, 0)} chests.`;
+  } catch (e) { $("bkm").textContent = "That text isn't a valid backup."; }
 };
 
 onhashchange(); renderList();
