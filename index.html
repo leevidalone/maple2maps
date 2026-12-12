@@ -192,7 +192,7 @@ details[open]::details-content{block-size:auto}
       <div class="card"><div id="stage"><img id="map" alt="Map"><div id="pop" hidden></div></div></div>
       <aside class="chpane"><div class="chin">
         <div class="card list" id="chests"></div>
-        <div class="lbtns"><button type="button" class="btn" id="all">Mark all found</button><button type="button" class="btn danger" id="none">Clear map</button></div>
+        <div class="lbtns"><button type="button" class="btn danger" id="none">Clear map</button><button type="button" class="btn" id="all">Mark all found</button></div>
       </div></aside>
     </div>
   </div>
@@ -305,7 +305,7 @@ function renderMap() {
 }
 
 const mkBtn = on => on
-  ? `<button type="button" class="btn mk found"><span class="t1">Found ✓</span><span class="t2">Mark Unfound?</span></button>`
+  ? `<button type="button" class="btn mk found"><span class="t1">Found</span><span class="t2">Mark Unfound?</span></button>`
   : `<button type="button" class="btn mk pri">Mark Found</button>`;
 let popC = null;
 const hidePop = () => { popC = null; $("pop").hidden = true; };
