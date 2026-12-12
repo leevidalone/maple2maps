@@ -80,11 +80,15 @@ h1.done{color:var(--ok)}
 .obj{pointer-events:none}
 .vw{display:grid;grid-template-columns:minmax(0,828px) minmax(320px,1fr);gap:24px;align-items:start;margin-top:24px}
 .vw .card{margin-top:0}
-.chpane{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);min-height:0}
-.chpane .list{overflow-y:auto;min-height:0;margin-top:12px}
-.lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lbtns{display:flex;gap:8px;margin-top:12px}
+.lbtns .btn{flex:1}
+@media (min-width:1200px){
+  .chpane{position:relative;align-self:stretch}
+  .chin{position:absolute;inset:0;display:flex;flex-direction:column}
+  .chin .list{flex:1;min-height:0;overflow-y:auto}
+}
 h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
-.lbtns,.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
 .acts{justify-content:flex-end}
 .list{padding:4px 16px}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:8px 0}
@@ -133,7 +137,7 @@ details[open]::details-content{block-size:auto}
 
 @media (max-width:1199px){
   .vw{display:block}
-  .chpane{position:static;max-height:none;margin-top:24px}
+  .chpane{margin-top:24px}
 }
 @media (max-width:760px){
   .shell{display:block}
@@ -170,10 +174,10 @@ details[open]::details-content{block-size:auto}
   <div id="view" hidden>
     <div class="vw">
       <div class="card"><div id="stage"><img id="map" alt="Map"><div id="pop" hidden></div></div></div>
-      <aside class="chpane">
-        <div class="lhead"><h2>Chests</h2><div class="lbtns"><button type="button" class="btn" id="all">Mark all found</button><button type="button" class="btn quiet" id="none">Clear map</button></div></div>
+      <aside class="chpane"><div class="chin">
         <div class="card list" id="chests"></div>
-      </aside>
+        <div class="lbtns"><button type="button" class="btn" id="all">Mark all found</button><button type="button" class="btn quiet" id="none">Clear map</button></div>
+      </div></aside>
     </div>
   </div>
 
