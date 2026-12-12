@@ -4,127 +4,148 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MS2 Map Tracker</title>
-<meta name="claude:search" content="A checklist tracker for golden treasure chests across 222 isometric game maps. A sidebar lists every map with its found count and a search box; picking a map shows it with clickable chest markers and a chest list with image and video links. Clean card layout with light and dark themes, progress bars and stat cards, like a game dashboard or completion tracker.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='50' font-size='72' text-anchor='middle' dominant-baseline='central'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<meta name="claude:search" content="A checklist tracker for golden treasure chests across 222 isometric MapleStory 2 maps. A sidebar lists every map with its found count and a search box; picking a map shows it with clickable chest markers and a chest list with image and video buttons. Neutral graphite layout with light and dark themes, thin progress bars and compact stat cards.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='8' width='26' height='18' rx='4' fill='%23d9a441'/%3E%3Cpath d='M3 15h26' stroke='%23141415' stroke-width='2'/%3E%3Crect x='14' y='13' width='4' height='5' rx='1' fill='%23141415'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono/index.css">
 <style>
-:root{--bg:#f4f5f9;--card:#ffffff;--tx:#161a29;--mu:#5d667c;--bd:#e1e4ee;--ac:#3d52d5;--ok:#16925a;--wa:#b87608;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e16;--card:#121724;--tx:#e9ecf4;--mu:#8f99b0;--bd:#222a3d;--ac:#5b73f0;--ok:#3ec98a;--wa:#e8b84a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b0e16;--card:#121724;--tx:#e9ecf4;--mu:#8f99b0;--bd:#222a3d;--ac:#5b73f0;--ok:#3ec98a;--wa:#e8b84a;color-scheme:dark}
+:root{--e:cubic-bezier(.22,1,.36,1);--f:"Geist Variable",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--m:"Geist Mono Variable",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--bg:#fafafa;--deep:#fff;--card:#fff;--raised:#f4f4f5;--hv:#ebebed;--tx:#171717;--tx2:#525252;--mu:#737373;--bd:rgba(23,23,23,.08);--ac:#2563eb;--ok:#16a34a;--neg:#dc2626;--gold:#c88a12;--pri:#171717;--pri-tx:#fff;--sh:0 8px 24px rgba(0,0,0,.08);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141415;--deep:#0f0f10;--card:#19191b;--raised:#232325;--hv:#2c2c2f;--tx:#ededed;--tx2:#a1a1a6;--mu:#85858b;--bd:rgba(237,237,237,.08);--ac:#6b9bff;--ok:#4cc38a;--neg:#e5484d;--gold:#d9a441;--pri:#ededed;--pri-tx:#141415;--sh:0 8px 24px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141415;--deep:#0f0f10;--card:#19191b;--raised:#232325;--hv:#2c2c2f;--tx:#ededed;--tx2:#a1a1a6;--mu:#85858b;--bd:rgba(237,237,237,.08);--ac:#6b9bff;--ok:#4cc38a;--neg:#e5484d;--gold:#d9a441;--pri:#ededed;--pri-tx:#141415;--sh:0 8px 24px rgba(0,0,0,.4);color-scheme:dark}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--mu) transparent}
 @supports not (scrollbar-color:auto){::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--mu);border-radius:6px;border:2px solid transparent;background-clip:content-box}::-webkit-scrollbar-track{background:transparent}}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 14px/20px var(--f);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+
+/* shell + sidebar */
 .shell{display:flex;align-items:flex-start;min-height:100vh}
-.side{position:sticky;top:0;flex:none;width:272px;height:100vh;padding:20px 12px 12px;border-right:1px solid var(--bd);background:var(--card);display:flex;flex-direction:column;gap:4px}
-.sidehd{font-weight:700;font-size:1.05rem;padding:0 12px 8px;white-space:nowrap}
-.sidelbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);padding:8px 12px 4px}
-.sidetot{padding:0 12px}
-.bar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden;margin:8px 0 6px}
-.bar>i{display:block;height:100%;background:var(--ac);width:0;transition:width .45s cubic-bezier(.2,.8,.2,1)}
-.bar.full>i{background:var(--wa)}
-.mu{color:var(--mu);font-size:.88rem}
-input[type=search],textarea{transition:border-color .12s,box-shadow .12s;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;min-width:0;width:100%}
-.sidefilt{padding:4px 12px 0}
-.sidefilt label{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--mu);margin-top:8px;cursor:pointer}
+.side{position:sticky;top:0;flex:none;width:272px;height:100vh;padding:20px 12px 12px;background:var(--deep);border-right:1px solid var(--bd);display:flex;flex-direction:column}
+.sidehd{font-size:16px;line-height:24px;font-weight:500;padding:0 12px 16px;white-space:nowrap}
+.sidetot{padding:0 12px 16px}
+#total{color:var(--tx2);font-size:13px}
+.bar{height:4px;border-radius:2px;background:var(--raised);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s var(--e)}
+.bar.full>i{background:var(--gold)}
+.sidefilt{padding:0 12px}
+input[type=search],textarea{width:100%;min-width:0;background:var(--raised);color:var(--tx);border:1px solid var(--bd);border-radius:8px;font:inherit;transition:border-color .15s var(--e),box-shadow .15s var(--e)}
+input[type=search]{height:36px;padding:0 12px}
+textarea{padding:8px 12px;font:12px/16px var(--m);resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 24%,transparent)}
+::placeholder{color:var(--mu)}
+.sidefilt label{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--tx2);cursor:pointer}
 .sidefilt input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--ac)}
-#list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin-top:2px}
-.pgl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;color:var(--mu);text-decoration:none;font-weight:550;font-size:.92rem;border:1px solid transparent;transition:color .12s,background .12s}
-.pgl:hover{background:var(--bg);color:var(--tx)}
-.pgl[aria-current="page"]{background:var(--bg);color:var(--tx);border-color:var(--bd);box-shadow:inset 3px 0 0 var(--ac)}
-#list{position:relative}
+.sidelbl{padding:24px 12px 8px;font-size:12px;line-height:16px;color:var(--mu)}
+#list{position:relative;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.pgl{display:flex;justify-content:space-between;align-items:center;gap:8px;height:36px;flex:none;padding:0 12px;border-radius:8px;border:1px solid transparent;color:var(--tx2);text-decoration:none;transition:color .15s var(--e),background .15s var(--e)}
+.pgl:hover{background:var(--raised);color:var(--tx)}
+.pgl[aria-current="page"]{background:var(--raised);color:var(--tx);border-color:var(--bd);box-shadow:inset 3px 0 0 var(--ac)}
+.cnt{font:12px/16px var(--m);color:var(--mu);white-space:nowrap}
+.pgl.done .cnt::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:var(--gold);vertical-align:1px}
 .pgind{display:none}
 @media (min-width:761px){.pgl[aria-current="page"]{box-shadow:none}
-.pgind{display:block;position:absolute;z-index:3;left:0;top:0;width:3px;height:20px;border-radius:3px;background:var(--ac);pointer-events:none;opacity:0;transition:transform .32s cubic-bezier(.3,.8,.25,1),height .32s cubic-bezier(.3,.8,.25,1),opacity .2s}}
-main.pgin{animation:pgin .26s cubic-bezier(.2,.7,.2,1) both}
-@keyframes pgin{from{opacity:0;transform:translateY(var(--pgdy,6px))}to{opacity:1;transform:none}}
-.pgl .cnt{font-weight:500;font-size:.82rem;color:var(--mu);white-space:nowrap}
-.pgl.done .cnt{color:var(--ok);font-weight:700}
-.sidefoot{padding:8px 12px 0;display:flex;align-items:center;border-top:1px solid var(--bd);margin-top:4px}
-.thm{position:relative;flex:none;width:68px;height:34px;padding:0!important;border-radius:999px!important;border:0!important;cursor:pointer;background:#f5b94a!important;transition:background .25s!important;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
-.thm:hover:not(:disabled){background:#f5b94a!important;border:0!important}
-.thm[aria-checked="true"],.thm[aria-checked="true"]:hover:not(:disabled){background:#4a56c9!important}
-.thm .k{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s;display:flex;align-items:center;justify-content:center}
-.thm[aria-checked="true"] .k{transform:translateX(34px);background:#1d2133}
-.thm svg{width:16px;height:16px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:absolute;transition:opacity .2s}
-.thm .su{stroke:#e08a00}.thm .mo{stroke:#cfd6ff;opacity:0}
-.thm[aria-checked="true"] .su{opacity:0}.thm[aria-checked="true"] .mo{opacity:1}
-main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.4rem;margin:0 0 4px}
-.sub{color:var(--mu);font-size:.9rem;margin:0 0 16px}
-.sech{font-size:1.4rem;font-weight:700;margin:22px 2px 10px;letter-spacing:.2px}
-.sech.sep{border-top:1px solid var(--bd);padding-top:22px;margin-top:28px}
-.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--bd);padding-top:22px;margin-top:28px}
-.lhead .sech{margin:0;border:0;padding:0}
-.lbtns{display:flex;gap:8px;flex-wrap:wrap}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
-.reset{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 4px}
-.rc{flex:1;min-width:140px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px}
-.rc small{display:block;color:var(--mu);font-size:.8rem}
-.rc b{display:block;color:var(--ok);font-size:1.25rem;margin-top:2px}
-#stage{position:relative;width:100%;max-width:828px;aspect-ratio:828/791;margin:0 auto;overflow:hidden;border-radius:8px;background:var(--bg)}
+.pgind{display:block;position:absolute;z-index:3;left:0;top:0;width:3px;height:20px;border-radius:2px;background:var(--ac);pointer-events:none;opacity:0;transition:transform .3s var(--e),height .3s var(--e),opacity .2s}}
+.sidefoot{margin-top:8px;padding:12px 12px 0;border-top:1px solid var(--bd);display:flex;align-items:center}
+.thm{position:relative;flex:none;width:52px;height:28px;padding:0;border-radius:999px;border:1px solid var(--bd);background:var(--raised);cursor:pointer;transition:background .15s var(--e)}
+.thm:hover{background:var(--hv)}
+.thm .k{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--tx);display:flex;align-items:center;justify-content:center;transition:transform .3s var(--e)}
+.thm[aria-checked="true"] .k{transform:translateX(24px)}
+.thm svg{position:absolute;width:12px;height:12px;fill:none;stroke:var(--bg);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .15s}
+.thm .mo{opacity:0}
+.thm[aria-checked="true"] .su{opacity:0}
+.thm[aria-checked="true"] .mo{opacity:1}
+
+/* main */
+main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:32px 32px 48px}
+main.pgin{animation:pgin .3s var(--e) both}
+@keyframes pgin{from{opacity:0;transform:translateY(var(--pgdy,8px))}to{opacity:1;transform:none}}
+h1{margin:0;font-size:28px;line-height:32px;font-weight:500}
+.sub{margin:8px 0 24px;color:var(--tx2)}
+.mu{color:var(--mu);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.rc{padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.rc small{display:block;font-size:12px;line-height:16px;color:var(--mu)}
+.rc b{display:block;margin-top:8px;font-size:28px;line-height:32px;font-weight:500}
+.card{margin-top:24px;padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.empty{text-align:center;color:var(--tx2);padding:48px 16px}
+#stage{position:relative;width:100%;max-width:828px;aspect-ratio:828/791;margin:0 auto;overflow:hidden;border-radius:4px;background:var(--bg)}
 #stage>img{position:absolute;user-select:none;-webkit-user-drag:none}
 #map{inset:0;width:100%;height:100%}
-.chest{cursor:pointer;width:4.83%;aspect-ratio:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transition:transform .1s ease-out}
-.chest:hover{transform:scale(1.18)}
-.chest:active{transform:scale(.88)}
+.chest{cursor:pointer;width:4.83%;aspect-ratio:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transition:transform .15s var(--e)}
+.chest:hover{transform:scale(1.1)}
+.chest:active{transform:scale(.9)}
 .obj{pointer-events:none}
-#pop{position:absolute;z-index:5;display:flex;flex-direction:column;gap:6px;min-width:132px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);transform:translate(-50%,calc(-100% - 8px))}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:32px 0 0}
+h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
+.lbtns,.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts{justify-content:flex-end}
+.list{padding:4px 16px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:8px 0}
+.srow+.srow{border-top:1px solid var(--bd)}
+.srow b{font-weight:400;transition:color .2s var(--e)}
+.srow.got b{color:var(--ok);font-weight:500}
+.sech{margin:48px 0 0}
+#bk summary{display:flex;align-items:center;color:var(--tx2);cursor:pointer;list-style:none}
+#bk summary::-webkit-details-marker{display:none}
+#bk summary::before{content:"";width:16px;height:16px;margin-right:8px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .3s var(--e)}
+#bk[open] summary::before{transform:rotate(90deg)}
+:root{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;transition:block-size .3s var(--e),content-visibility .3s allow-discrete}
+details[open]::details-content{block-size:auto}
+.bkrow{display:flex;gap:8px;margin-top:12px}
+.credit{margin:32px 0 0;text-align:center}
+.credit b{font-weight:500;color:var(--tx)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--bd);background:var(--raised);color:var(--tx);font:500 14px/1 var(--f);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s var(--e),color .15s var(--e),transform .15s var(--e)}
+.btn:hover{background:var(--hv)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--pri);color:var(--pri-tx);border-color:transparent}
+.btn.pri:hover{background:color-mix(in srgb,var(--pri) 88%,var(--bg))}
+.btn.quiet{color:var(--tx2)}
+.btn.found{color:var(--ok)}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* chest menu */
+#pop{position:absolute;z-index:5;display:flex;flex-direction:column;min-width:160px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh);transform:translate(-50%,calc(-100% - 8px))}
 #pop.dn{transform:translate(-50%,0)}
 #pop[hidden]{display:none}
-#pop>b{font-size:.85rem;padding:0 2px;text-align:center}
-#pop button,#pop a.btn{padding:5px 12px;font-size:.85rem}
-.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
-.srow+.srow{border-top:1px solid var(--bd)}
-.srow b{font-size:1.05rem}
-.srow b{transition:color .2s}
-.srow.got b{color:var(--ok)}
-.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.srow a.btn{display:inline-block}
-.empty{text-align:center;color:var(--mu);padding:24px}
-button,a.btn{--hc:var(--ac);background:transparent!important;color:var(--tx)!important;font:inherit;font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:8px;cursor:pointer;border:1.5px solid var(--hc)!important;transition:background .15s,color .15s,border-color .15s,transform .08s ease-out}
-a.btn{display:block;text-align:center;text-decoration:none}
-button:active:not(:disabled),a.btn:active{transform:scale(.96)}
-button:hover:not(:disabled),a.btn:hover{background:var(--hc)!important;color:#fff!important}
-button.ok{--hc:var(--ok)}
-button.del{--hc:#e5484d}
-button.g{--hc:var(--bd);color:var(--mu)!important}
-button.g:hover:not(:disabled){--hc:var(--ac)}
-input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 24%,transparent)}
-:root{interpolate-size:allow-keywords}
-details::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;transition:block-size .28s cubic-bezier(.2,.7,.2,1),content-visibility .28s allow-discrete}
-details[open]::details-content{block-size:auto}
-details summary{cursor:pointer;color:var(--mu);font-size:.95rem;list-style:none}
-details summary::-webkit-details-marker{display:none}
-details summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
-details[open] summary::before{transform:rotate(90deg)}
-#pop:not([hidden]){animation:popin .18s cubic-bezier(.2,.7,.2,1) both}
+#pop:not([hidden]){animation:popin .2s var(--e) both}
 @keyframes popin{from{opacity:0;scale:.96;translate:0 6px}to{opacity:1;scale:1;translate:0 0}}
-.numf{position:fixed;z-index:9999;pointer-events:none;font:800 .95rem/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;transform:translate(-50%,-100%);animation:numf 1s cubic-bezier(.2,.7,.3,1) forwards;text-shadow:0 0 3px var(--card),0 0 6px var(--card),0 1px 2px rgba(0,0,0,.2)}
-.numf.up{color:var(--ok)}.numf.dn{color:#e5484d}
-:root[data-theme="dark"] .numf.dn{color:#ff7a7e}
+#pop>b{padding:8px 8px 4px;font-size:12px;line-height:16px;font-weight:500;color:var(--mu)}
+.mi{display:flex;align-items:center;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px/1 var(--f);text-align:left;text-decoration:none;cursor:pointer;transition:background .15s var(--e)}
+.mi:hover{background:var(--raised)}
+.mi.main{font-weight:500}
+
+/* number floaters + undo toast */
+.numf{position:fixed;z-index:9999;pointer-events:none;font:500 14px/1 var(--f);font-variant-numeric:tabular-nums;white-space:nowrap;transform:translate(-50%,-100%);animation:numf 1s var(--e) forwards;text-shadow:0 0 3px var(--card),0 0 6px var(--card)}
+.numf.up{color:var(--ok)}.numf.dn{color:var(--neg)}
 @keyframes numf{0%{opacity:0;transform:translate(-50%,-60%)}15%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(-50%,-240%)}}
-@media (prefers-reduced-motion:reduce){.numf{display:none}}
-#undot{position:fixed;left:50%;bottom:22px;z-index:60;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px;border-radius:12px;background:var(--tx);color:var(--bg);font-size:.9rem;box-shadow:0 8px 28px rgba(0,0,0,.28);opacity:0;transform:translate(-50%,14px);transition:opacity .22s,transform .22s}
+#undot{position:fixed;left:50%;bottom:24px;z-index:60;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px;border-radius:12px;background:var(--pri);color:var(--pri-tx);box-shadow:var(--sh);opacity:0;transform:translate(-50%,12px);transition:opacity .2s var(--e),transform .2s var(--e)}
 #undot.on{opacity:1;transform:translate(-50%,0)}
 #undot[hidden]{display:none}
-#undot button{color:var(--bg)!important;border-color:var(--bg)!important;background:transparent!important;padding:4px 12px;font-weight:650}
-#undot button:hover{background:color-mix(in srgb,var(--bg) 18%,transparent)!important}
-.credit{text-align:center;margin:28px 0 0;font-size:.88rem}
-.credit a{color:var(--ac)}
+#undot .btn{height:28px;background:transparent;color:var(--pri-tx);border-color:color-mix(in srgb,var(--pri-tx) 30%,transparent)}
+#undot .btn:hover{background:color-mix(in srgb,var(--pri-tx) 14%,transparent)}
+
 @media (max-width:760px){
   .shell{display:block}
   .side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}
   #list{max-height:220px;flex:none}
+  main{padding:24px 16px 40px}
+  h1{font-size:24px;line-height:28px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.numf{display:none}}
 </style>
 </head>
 <body>
 <div class="shell">
 <nav class="side" aria-label="Maps">
   <div class="sidehd">MS2 Map Tracker</div>
-  <div class="sidetot"><div class="mu" id="total"></div><div class="bar" id="bar"><i></i></div></div>
+  <div class="sidetot"><div id="total"></div><div class="bar" id="bar"><i></i></div></div>
   <div class="sidefilt">
-    <input id="q" type="search" placeholder="Search maps..." aria-label="Search maps" autocomplete="off">
+    <input id="q" type="search" placeholder="Search" aria-label="Search maps" autocomplete="off">
     <label><input id="hide" type="checkbox"> Hide completed maps</label>
   </div>
   <div class="sidelbl">Maps</div>
@@ -134,32 +155,33 @@ details[open] summary::before{transform:rotate(90deg)}
   </div>
 </nav>
 <main>
-  <h1 id="title">Golden Treasure Chests</h1>
-  <p class="sub" id="sub">Track every golden treasure chest across MapleStory 2's exploration maps. Saved in your browser only.</p>
-  <div class="reset" id="stats"></div>
+  <h1 id="title">Golden treasure chests</h1>
+  <p class="sub" id="sub"></p>
+  <div class="stats" id="stats"></div>
 
-  <div class="card empty" id="welcome" style="margin-top:16px">Pick a map from the list to start marking chests.</div>
+  <div class="card empty" id="welcome">Pick a map to start marking chests</div>
 
   <div id="view" hidden>
-    <div class="card" style="margin-top:16px"><div id="stage"><img id="map" alt="Map"><div id="pop" hidden></div></div></div>
-    <div class="lhead"><h2 class="sech">Chests</h2><div class="lbtns"><button type="button" class="ok" id="all">Mark all found</button><button type="button" class="g" id="none">Clear map</button></div></div>
-    <div class="card" id="chests" style="margin-top:10px"></div>
+    <div class="card"><div id="stage"><img id="map" alt="Map"><div id="pop" hidden></div></div></div>
+    <div class="lhead"><h2>Chests</h2><div class="lbtns"><button type="button" class="btn" id="all">Mark all found</button><button type="button" class="btn quiet" id="none">Clear map</button></div></div>
+    <div class="card list" id="chests" style="margin-top:12px"></div>
   </div>
 
-  <h2 class="sech sep">Backup</h2>
-  <details class="card" id="bk"><summary>Backup &amp; transfer your progress</summary>
-    <div class="mu" style="margin-top:8px">Progress is stored only in this browser. Press Export, copy the text and keep it somewhere safe. To restore it or move to another browser or device, paste it into the box and press Import. Importing replaces the progress here.</div>
-    <textarea id="bkt" rows="4" style="margin-top:8px;font:12px monospace" placeholder="Your backup appears here after Export, or paste a backup here to import"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px"><button id="bkx" type="button">Export</button><button class="del" id="bki" type="button">Import</button></div>
-    <div class="mu" id="bkm" style="margin-top:6px"></div>
+  <h2 class="sech">Backup</h2>
+  <details class="card" id="bk" style="margin-top:12px"><summary>Back up or transfer progress</summary>
+    <p class="mu" style="margin:12px 0 0">Progress is stored only in this browser. Press Export, copy the text and keep it somewhere safe. To restore it or move to another browser or device, paste it into the box and press Import. Importing replaces the progress here.</p>
+    <textarea id="bkt" rows="4" style="margin-top:12px" placeholder="Export fills this box, or paste a backup to import"></textarea>
+    <div class="bkrow"><button class="btn" id="bkx" type="button">Export</button><button class="btn" id="bki" type="button">Import</button></div>
+    <div class="mu" id="bkm" style="margin-top:8px"></div>
   </details>
-  <div id="undot" role="status" hidden><span></span><button type="button" class="g" id="undob">Undo</button></div>
-  <div class="mu credit">Chest locations, maps and guide links from <a href="https://github.com/ArrowVulcan/MS2-Skill-Calculator" target="_blank" rel="noopener">ArrowVulcan's MS2 fansite</a> &middot; Created by <b style="color:var(--tx)">daveeb</b></div>
+  <div id="undot" role="status" hidden><span></span><button type="button" class="btn" id="undob">Undo</button></div>
+  <div class="mu credit">Chest locations, maps and guide links from <a href="https://github.com/ArrowVulcan/MS2-Skill-Calculator" target="_blank" rel="noopener">ArrowVulcan's MS2 fansite</a> &middot; Created by <b>daveeb</b></div>
 </main>
 </div>
 <script src="data.js"></script>
 <script>
 const KEY = "ms2maptracker", TKEY = "ms2-theme";
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 let found = {}, cur = null;
 try { found = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const $ = id => document.getElementById(id);
@@ -167,6 +189,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(found)); } c
 const got = m => (found[m.k] || []).length;
 const pct = (v, of) => (100 * v / of) + "%";
 const norm = s => s.replace(/[\s']/g, "").toLowerCase();
+const link = (u, t, cls) => `<a class="${cls}" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+const imgUrl = c => `https://i.imgur.com/${c.img}.jpg`, vidUrl = c => `https://www.youtube.com/watch?v=${c.vid}`;
 
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
@@ -214,9 +238,9 @@ function renderList() {
 
 function renderMap() {
   $("welcome").hidden = !!cur; $("view").hidden = !cur;
-  $("title").textContent = cur ? cur.n : "Golden Treasure Chests";
-  $("sub").textContent = cur ? "Click a chest on the map to view its image or mark it found, or use the list below." :
-    "Track every golden treasure chest across MapleStory 2's exploration maps. Saved in your browser only.";
+  $("title").textContent = cur ? cur.n : "Golden treasure chests";
+  $("sub").textContent = !cur ? "Every golden treasure chest across MapleStory 2's exploration maps, saved in this browser" :
+    got(cur) === cur.s.length ? `All ${cur.s.length} chests found` : "Click a chest on the map, or use the list below";
   if (!cur) return;
   const have = found[cur.k] || [];
   if (!$("map").src.endsWith(`maps/${cur.k}.png`)) $("map").src = `maps/${cur.k}.png`;
@@ -236,11 +260,9 @@ function renderMap() {
     $("stage").append(e);
     const row = document.createElement("div");
     row.className = "srow" + (on ? " got" : "");
-    const lnk = (u, t) => `<a class="btn" target="_blank" rel="noopener" href="${u}">${t}</a>`;
     row.innerHTML = `<b>Chest ${c.n}</b><div class="acts">` +
-      (c.img ? lnk(`https://i.imgur.com/${c.img}.jpg`, "Image") : "") +
-      (c.vid ? lnk(`https://www.youtube.com/watch?v=${c.vid}`, "Video") : "") +
-      `<button type="button" class="${on ? "ok" : ""}">${on ? "Found ✓" : "Mark found"}</button></div>`;
+      (c.img ? link(imgUrl(c), "Image", "btn") : "") + (c.vid ? link(vidUrl(c), "Video", "btn") : "") +
+      (on ? `<button type="button" class="btn found" title="Click to unmark">${CHECK}Found</button>` : `<button type="button" class="btn pri">Mark found</button>`) + `</div>`;
     row.querySelector("button").onclick = () => toggle(c.n);
     $("chests").append(row);
   }
@@ -249,16 +271,16 @@ function renderMap() {
 let popC = null;
 const hidePop = () => { popC = null; $("pop").hidden = true; };
 function showPop(c) {
-  const p = $("pop"), on = (found[cur.k] || []).includes(c.n), lnk = (u, t) => `<a class="btn" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+  const p = $("pop"), on = (found[cur.k] || []).includes(c.n);
   popC = c;
-  p.innerHTML = `<b>Chest ${c.n}</b>` + (c.img ? lnk(`https://i.imgur.com/${c.img}.jpg`, "View image") : "") +
-    (c.vid ? lnk(`https://www.youtube.com/watch?v=${c.vid}`, "Watch video") : "") +
-    `<button type="button" class="${on ? "del" : "ok"}">${on ? "Unmark" : "Mark found"}</button>`;
+  p.innerHTML = `<b>Chest ${c.n}</b>` + (c.img ? link(imgUrl(c), "View image", "mi") : "") +
+    (c.vid ? link(vidUrl(c), "Watch video", "mi") : "") +
+    `<button type="button" class="mi main">${on ? "Unmark" : "Mark found"}</button>`;
   p.querySelector("button").onclick = () => { hidePop(); toggle(c.n); };
   const below = c.y / 791 < .22;
   p.classList.toggle("dn", below);
   p.style.left = Math.min(88, Math.max(12, (c.x + 20) / 828 * 100)) + "%";
-  p.style.top = `calc(${(c.y / 791 * 100)}% ${below ? "+ 38px" : "- 0px"})`;
+  p.style.top = `calc(${(c.y / 791 * 100)}% ${below ? "+ 40px" : "- 0px"})`;
   p.style.animation = "none"; void p.offsetWidth; p.style.animation = "";
   p.hidden = false;
 }
@@ -279,7 +301,7 @@ function roll(el, from, to, float) {
   const t0 = performance.now();
   const frame = now => {
     if (!el.isConnected) return;
-    const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); let i = 0;
+    const k = Math.min(1, (now - t0) / 400), e = 1 - Math.pow(1 - k, 3); let i = 0;
     el.textContent = k < 1 ? to.replace(TOK, () => { const x = num(a[i]), y = num(b[i++]); return Math.round(x + (y - x) * e); }) : to;
     if (k < 1) requestAnimationFrame(frame);
   };
@@ -289,7 +311,7 @@ function roll(el, from, to, float) {
   if (!dv || q.bottom < 0 || q.top > innerHeight) return;
   const f = document.createElement("span");
   f.className = "numf " + (dv > 0 ? "up" : "dn"); f.setAttribute("aria-hidden", "true");
-  f.textContent = (dv > 0 ? "+" : "\u2212") + Math.abs(dv);
+  f.textContent = (dv > 0 ? "+" : "−") + Math.abs(dv);
   f.style.left = q.left + q.width / 2 + "px"; f.style.top = q.top + "px";
   document.body.append(f); f.addEventListener("animationend", () => f.remove()); setTimeout(() => f.remove(), 1500);
 }
@@ -331,7 +353,7 @@ function openMap(key) {
   const prev = cur;
   cur = MAPS.find(m => norm(m.k) === norm(key) || norm(m.n) === norm(key)) || null;
   if (cur !== prev) {
-    document.documentElement.style.setProperty("--pgdy", (cur && prev && MAPS.indexOf(cur) < MAPS.indexOf(prev) ? -12 : 12) + "px");
+    document.documentElement.style.setProperty("--pgdy", (cur && prev && MAPS.indexOf(cur) < MAPS.indexOf(prev) ? -8 : 8) + "px");
     const m = document.querySelector("main"); m.classList.remove("pgin"); void m.offsetWidth; m.classList.add("pgin");
   }
   renderMap(); renderList();
@@ -350,15 +372,15 @@ $("q").oninput = $("hide").onchange = renderList;
 
 $("bkx").onclick = () => {
   $("bkt").value = JSON.stringify(found); $("bkt").select();
-  $("bkm").textContent = "Copy this text and keep it somewhere safe.";
+  $("bkm").textContent = "Copy this text and keep it somewhere safe";
 };
 $("bki").onclick = () => {
   try {
     const d = JSON.parse($("bkt").value);
     if (!d || typeof d !== "object" || Array.isArray(d) || !Object.values(d).every(Array.isArray)) throw 0;
     const before = snapNums(); found = d; save(); renderMap(); renderList(); rollNums(before);
-    $("bkm").textContent = `Imported ${Object.values(d).reduce((n, a) => n + a.length, 0)} chests.`;
-  } catch (e) { $("bkm").textContent = "That text isn't a valid backup."; }
+    $("bkm").textContent = `Imported ${Object.values(d).reduce((n, a) => n + a.length, 0)} chests`;
+  } catch (e) { $("bkm").textContent = "Not a valid backup"; }
 };
 
 onhashchange(); renderList();
