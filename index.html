@@ -43,6 +43,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 
 .pgl:hover{background:var(--raised);color:var(--tx)}
 .pgl[aria-current="page"]{background:var(--raised);color:var(--tx);border-color:var(--bd);box-shadow:inset 3px 0 0 var(--ac)}
 .cnt{font:12px/16px var(--m);color:var(--mu);white-space:nowrap}
+.pgl.done,.pgl.done:hover,.pgl.done[aria-current="page"],.pgl.done .cnt{color:var(--ok)}
 .pgind{display:none}
 @media (min-width:761px){.pgl[aria-current="page"]{box-shadow:none}
 .pgind{display:block;position:absolute;z-index:3;left:0;top:0;width:3px;height:20px;border-radius:2px;background:var(--ac);pointer-events:none;opacity:0;transition:transform .32s cubic-bezier(.3,.8,.25,1),height .32s cubic-bezier(.3,.8,.25,1),opacity .2s}}
@@ -59,7 +60,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 
 main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:32px 32px 48px}
 main.pgin{animation:pgin .26s var(--e) both}
 @keyframes pgin{from{opacity:0;transform:translateY(var(--pgdy,6px))}to{opacity:1;transform:none}}
-h1{margin:0;font-size:28px;line-height:32px;font-weight:500}
+h1{margin:0;font-size:28px;line-height:32px;font-weight:500;transition:color .2s}
+h1.done{color:var(--ok)}
 .sub{margin:8px 0 24px;color:var(--tx2)}
 .mu{color:var(--mu);font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
@@ -233,6 +235,7 @@ function renderList() {
 function renderMap() {
   $("welcome").hidden = !!cur; $("view").hidden = !cur;
   $("title").textContent = cur ? cur.n : "Golden Treasure Chests";
+  $("title").classList.toggle("done", !!cur && got(cur) === cur.s.length);
   $("sub").textContent = cur ? "Click a chest on the map to view its image or mark it found, or use the list below." :
     "Track every golden treasure chest across MapleStory 2's exploration maps. Saved in your browser only.";
   if (!cur) return;
