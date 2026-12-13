@@ -253,7 +253,7 @@ function renderList() {
   let shown = 0;
   for (const m of MAPS) {
     const done = got(m) === m.s.length;
-    if (!m.n.toLowerCase().includes(q) || (hideDone && done && cur !== m) || (onlyDone && !done)) continue;
+    if (!m.n.toLowerCase().includes(q) || (hideDone && !onlyDone && done && cur !== m) || (onlyDone && !done)) continue;
     shown++;
     const a = document.createElement("a");
     a.className = "pgl" + (done ? " done" : ""); a.href = "#" + m.k; a.dataset.k = m.k;
@@ -430,10 +430,10 @@ $("list").onclick = e => {
 };
 window.onhashchange = () => openMap(decodeURIComponent(location.hash.slice(1)));
 let hideDone = false, onlyDone = false;
-const syncFilt = () => { $("hide").setAttribute("aria-checked", String(hideDone)); $("mapsbtn").setAttribute("aria-pressed", String(onlyDone)); $("mapsbtn").firstChild.textContent = onlyDone ? "Completed Maps" : "Maps"; renderList(); };
+const syncFilt = () => { $("hide").setAttribute("aria-checked", String(hideDone)); $("hide").closest("label").style.display = onlyDone ? "none" : ""; $("mapsbtn").setAttribute("aria-pressed", String(onlyDone)); $("mapsbtn").firstChild.textContent = onlyDone ? "Completed Maps" : "Maps"; renderList(); };
 $("q").oninput = renderList;
-$("hide").onclick = () => { hideDone = !hideDone; if (hideDone) onlyDone = false; syncFilt(); };
-$("mapsbtn").onclick = () => { onlyDone = !onlyDone; if (onlyDone) hideDone = false; syncFilt(); };
+$("hide").onclick = () => { hideDone = !hideDone; syncFilt(); };
+$("mapsbtn").onclick = () => { onlyDone = !onlyDone; syncFilt(); };
 
 onhashchange(); renderList();
 </script>
